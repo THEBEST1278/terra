@@ -43,7 +43,7 @@ export on every push to `main` and on every pull request.
 Every push to `main` publishes the web app to GitHub Pages
 (`.github/workflows/deploy-web.yml`), at
 `https://<owner>.github.io/<repo>/`, for this repository
-https://businessempirehtml.github.io/terra/. One-time setup: in the repository's
+https://thebest1278.github.io/terra/. One-time setup: in the repository's
 **Settings → Pages → Build and deployment**, set **Source** to **GitHub
 Actions**.
 
