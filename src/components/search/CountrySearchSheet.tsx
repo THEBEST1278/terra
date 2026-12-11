@@ -13,9 +13,11 @@ interface Props {
   visible: boolean;
   onClose: () => void;
   onSelect: (cca3: string) => void;
+  /** Heading (defaults to "Jump anywhere"). */
+  title?: string;
 }
 
-export function CountrySearchSheet({ visible, onClose, onSelect }: Props) {
+export function CountrySearchSheet({ visible, onClose, onSelect, title }: Props) {
   const { colors, type, space, radius } = useTheme();
   const t = useT();
   const [query, setQuery] = useState("");
@@ -35,7 +37,7 @@ export function CountrySearchSheet({ visible, onClose, onSelect }: Props) {
         <View style={{ flex: 1, paddingTop: Platform.OS === "ios" ? space.lg : insets.top + space.md, paddingHorizontal: space.lg }}>
           <View style={{ flexDirection: "row", alignItems: "center", marginBottom: space.md }}>
             <Text accessibilityRole="header" style={[type.title, { color: colors.textPrimary, flex: 1 }]}>
-              {t("search.title")}
+              {title ?? t("search.title")}
             </Text>
             <Pressable onPress={close} hitSlop={12} accessibilityRole="button" accessibilityLabel={t("search.close")}>
               <Ionicons name="close" size={26} color={colors.textSecondary} />

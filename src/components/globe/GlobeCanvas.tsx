@@ -10,9 +10,13 @@ import {
   StrokeCap,
   StrokeJoin,
   TileMode,
+  useFont,
   type SkCanvas,
+  type SkFont,
+  type SkPath,
   type SkPathBuilder,
 } from "@shopify/react-native-skia";
+import { Manrope_700Bold } from "@expo-google-fonts/manrope";
 import { cancelAnimation, Easing, useDerivedValue, useReducedMotion, useSharedValue, withDecay, withTiming } from "react-native-reanimated";
 import {
   GestureDetector,
@@ -35,8 +39,12 @@ import {
   GRATICULE,
   hexToArgb,
   hitTest,
+  LABEL_ORDER,
+  LABEL_SIZE,
+  LABEL_XYZ,
   MARKER_IDS,
   MARKER_XYZ,
+  MAX_RING_LENGTH,
   nearestAngle,
   RING_CAPS,
   rotationToCenter,
@@ -59,6 +67,12 @@ const EDGE_FADE = 28;
 const HORIZON = -0.03;
 const DEG2RAD = Math.PI / 180;
 const RAD2DEG = 180 / Math.PI;
+/** Country names: font size, how much of a country's width a name may take, and a cap per frame. */
+const LABEL_FONT_SIZE = 11;
+const LABEL_FIT = 0.95;
+const MAX_LABELS = 80;
+/** Microstates (no outline) get their name once zoomed in this far. */
+const MICROSTATE_LABEL_ZOOM = 5;
 
 /** Everything a frame needs besides the rotation, as plain numbers/arrays (cheap to hand to the UI thread). */
 interface FrameStyle {
@@ -76,16 +90,29 @@ interface FrameStyle {
   groupAlphas: number[];
   /** Per feature (FEATURE_IDS order): index into groupColors, or -1 for no fill. */
   featureGroup: number[];
-  /** Distinct marker colors, and each marker's index into them (markers are drawn one path per color). */
-  markerColors: number[];
-  markerGroup: number[];
-  /** Per marker (MARKER_IDS order): ARGB of a halo to draw, or 0 for none. */
+  /** Per microstate marker (MARKER_IDS order): ARGB of a highlight to draw, or 0 for none. */
   markerHalo: number[];
+  /** Country names (COUNTRIES order) and their widths in px; empty when names are off or the font hasn't loaded. */
+  labelFont: SkFont | null;
+  labelText: string[];
+  labelWidth: number[];
+  labelColor: number;
+  labelHalo: number;
   /** Wrong-guess dots as flat unit vectors, and the hint arrow as [from xyz, toward xyz] (empty when none). */
   guessXYZ: number[];
   arrowXYZ: number[];
   guessColor: number;
   arrowColor: number;
+}
+
+/** Relative luminance (0 = black, 1 = white) of a "#RRGGBB" color. */
+function luminance(hex: string): number {
+  const n = parseInt(hex.replace("#", "").slice(0, 6), 16);
+  const channel = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
 }
 
 function lonLatToXYZ([lon, lat]: [number, number]): [number, number, number] {
@@ -105,19 +132,17 @@ function toScreen(x: number, y: number, z: number, t: number[], R: number, cx: n
   return [cx - x1 * R, cy - y2 * R, z2];
 }
 
-type Pt = { x: number; y: number };
-
 /**
- * Projects a closed ring onto the visible hemisphere. Hidden points are
- * pushed out to the horizon along their own direction, so a country that
- * straddles the edge is clipped at the limb instead of being mirrored across
- * the face. Returns null when the whole ring is on the far side.
+ * Projects a closed ring onto the visible hemisphere, writing screen x, y
+ * pairs into `out` (one reusable buffer per frame, so no per-point garbage).
+ * Hidden points are pushed out to the horizon along their own direction, so a
+ * country that straddles the edge is clipped at the limb instead of being
+ * mirrored across the face. Returns false when the whole ring is on the far side.
  */
-function projectClosed(start: number, length: number, t: number[], R: number, cx: number, cy: number): Pt[] | null {
+function projectRing(start: number, length: number, t: number[], R: number, cx: number, cy: number, out: Float32Array): boolean {
   "worklet";
   const xyz = BORDERS.xyz;
   const [cosL, sinL, cosP, sinP] = t;
-  const pts: Pt[] = new Array(length);
   let anyVisible = false;
   for (let k = 0; k < length; k++) {
     const i = (start + k) * 3;
@@ -139,9 +164,18 @@ function projectClosed(start: number, length: number, t: number[], R: number, cx
         py /= r;
       }
     }
-    pts[k] = { x: cx + px * R, y: cy + py * R };
+    out[k * 2] = cx + px * R;
+    out[k * 2 + 1] = cy + py * R;
   }
-  return anyVisible ? pts : null;
+  return anyVisible;
+}
+
+/** Appends a projected ring (from projectRing's buffer) as a closed contour. */
+function addRing(builder: SkPathBuilder, pts: Float32Array, length: number) {
+  "worklet";
+  builder.moveTo(pts[0], pts[1]);
+  for (let k = 1; k < length; k++) builder.lineTo(pts[k * 2], pts[k * 2 + 1]);
+  builder.close();
 }
 
 /** Adds an open polyline (graticule), skipping hidden stretches so nothing is drawn across the globe. */
@@ -149,7 +183,7 @@ function addOpenLine(builder: SkPathBuilder, start: number, length: number, t: n
   "worklet";
   const xyz = GRATICULE.xyz;
   const [cosL, sinL, cosP, sinP] = t;
-  let run: Pt[] = [];
+  let drawing = false;
   for (let k = 0; k < length; k++) {
     const i = (start + k) * 3;
     const x = xyz[i];
@@ -160,13 +194,13 @@ function addOpenLine(builder: SkPathBuilder, start: number, length: number, t: n
     const y2 = y * cosP - z1 * sinP;
     const z2 = y * sinP + z1 * cosP;
     if (z2 > HORIZON) {
-      run.push({ x: cx - x1 * R, y: cy - y2 * R });
+      if (drawing) builder.lineTo(cx - x1 * R, cy - y2 * R);
+      else builder.moveTo(cx - x1 * R, cy - y2 * R);
+      drawing = true;
     } else {
-      if (run.length > 1) builder.addPoly(run, false);
-      run = [];
+      drawing = false;
     }
   }
-  if (run.length > 1) builder.addPoly(run, false);
 }
 
 /** Fades content toward the two edges along one axis (DstIn keeps the destination where the gradient is opaque). */
@@ -245,11 +279,14 @@ function drawGlobe(canvas: SkCanvas, lambdaDeg: number, phiDeg: number, zoom: nu
   stroke.setStrokeWidth(0.5);
   canvas.drawPath(grat.detach(), stroke);
 
-  // Countries: one outline path for everything, one fill path per color group.
-  const outline = Skia.PathBuilder.Make();
-  const land = Skia.PathBuilder.Make();
-  const fills: SkPathBuilder[] = [];
-  for (let g = 0; g < s.groupColors.length; g++) fills.push(Skia.PathBuilder.Make());
+  // Countries. Each ring is projected once into a reusable buffer and added
+  // to exactly one path: its fill group's, or the unfilled one. Every path is
+  // then filled (if it has a color) and stroked for the borders, so the
+  // outlines don't need a second copy of the geometry.
+  const groupCount = s.groupColors.length;
+  const builders: SkPathBuilder[] = [];
+  for (let g = 0; g <= groupCount; g++) builders.push(Skia.PathBuilder.Make());
+  const pts = new Float32Array(MAX_RING_LENGTH * 2);
   for (let r = 0; r < BORDERS.ringStart.length; r++) {
     const ccx = RING_CAPS[r * 4];
     const ccy = RING_CAPS[r * 4 + 1];
@@ -271,73 +308,111 @@ function drawGlobe(canvas: SkCanvas, lambdaDeg: number, phiDeg: number, zoom: nu
         if (sx + reach < 0 || sx - reach > s.width || sy + reach < 0 || sy - reach > s.height) continue;
       }
     }
-    const pts = projectClosed(BORDERS.ringStart[r], BORDERS.ringLength[r], t, R, cx, cy);
-    if (!pts) continue;
-    outline.addPoly(pts, true);
+    const length = BORDERS.ringLength[r];
+    if (!projectRing(BORDERS.ringStart[r], length, t, R, cx, cy, pts)) continue;
     const g = s.featureGroup[BORDERS.ringFeature[r]];
-    if (g >= 0) fills[g].addPoly(pts, true);
-    else if (s.landAlpha > 0) land.addPoly(pts, true);
+    addRing(builders[g >= 0 ? g : groupCount], pts, length);
+  }
+  const paths: SkPath[] = builders.map((b) => b.detach());
+  for (let g = 0; g < groupCount; g++) {
+    fill.setColor(Skia.Color(s.groupColors[g]));
+    fill.setAlphaf(s.groupAlphas[g]);
+    canvas.drawPath(paths[g], fill);
   }
   if (s.landAlpha > 0) {
     fill.setColor(Skia.Color(s.landColor));
     fill.setAlphaf(s.landAlpha);
-    canvas.drawPath(land.detach(), fill);
-  }
-  for (let g = 0; g < fills.length; g++) {
-    fill.setColor(Skia.Color(s.groupColors[g]));
-    fill.setAlphaf(s.groupAlphas[g]);
-    canvas.drawPath(fills[g].detach(), fill);
+    canvas.drawPath(paths[groupCount], fill);
   }
   stroke.setColor(Skia.Color(s.accent));
   stroke.setAlphaf(s.outlineAlpha);
   stroke.setStrokeWidth(0.75);
-  canvas.drawPath(outline.detach(), stroke);
+  for (let g = 0; g <= groupCount; g++) canvas.drawPath(paths[g], stroke);
 
-  // Markers at each country's centroid, batched into one path per color plus one shared outline.
-  const markerR = 3.5 + Math.min(1.5, Math.max(0, zoom - 1) * 0.25);
-  const dots: (SkPathBuilder | null)[] = new Array(s.markerColors.length).fill(null);
+  // Microstates (no outline at this scale): a small ring in the border color,
+  // filled when a game highlights them.
+  const ringR = 3 + Math.min(2, Math.max(0, zoom - 1) * 0.3);
   const rings = Skia.PathBuilder.Make();
   for (let m = 0; m < MARKER_IDS.length; m++) {
     const i = m * 3;
-    const x = MARKER_XYZ[i];
-    const y = MARKER_XYZ[i + 1];
-    const z = MARKER_XYZ[i + 2];
-    const x1 = x * cosL - z * sinL;
-    const z1 = x * sinL + z * cosL;
-    const y2 = y * cosP - z1 * sinP;
-    const z2 = y * sinP + z1 * cosP;
+    const x1 = MARKER_XYZ[i] * cosL - MARKER_XYZ[i + 2] * sinL;
+    const z1 = MARKER_XYZ[i] * sinL + MARKER_XYZ[i + 2] * cosL;
+    const y2 = MARKER_XYZ[i + 1] * cosP - z1 * sinP;
+    const z2 = MARKER_XYZ[i + 1] * sinP + z1 * cosP;
     if (z2 <= HORIZON) continue;
     const mx = cx - x1 * R;
     const my = cy - y2 * R;
     if (mx < -12 || mx > s.width + 12 || my < -12 || my > s.height + 12) continue;
     const halo = s.markerHalo[m];
-    const r = halo !== 0 ? markerR + 2 : markerR;
     if (halo !== 0) {
       fill.setColor(Skia.Color(halo));
-      fill.setAlphaf(0.28);
-      canvas.drawCircle(mx, my, 12, fill);
+      fill.setAlphaf(0.9);
+      canvas.drawCircle(mx, my, ringR + 2.5, fill);
     }
-    const g = s.markerGroup[m];
-    let dot = dots[g];
-    if (!dot) {
-      dot = Skia.PathBuilder.Make();
-      dots[g] = dot;
-    }
-    dot.addCircle(mx, my, r);
-    rings.addCircle(mx, my, r);
+    rings.addCircle(mx, my, ringR);
   }
-  fill.setAlphaf(1);
-  for (let g = 0; g < dots.length; g++) {
-    const dot = dots[g];
-    if (!dot) continue;
-    fill.setColor(Skia.Color(s.markerColors[g]));
-    fill.setAlphaf(0.95);
-    canvas.drawPath(dot.detach(), fill);
-  }
-  stroke.setColor(Skia.Color(s.background));
-  stroke.setAlphaf(1);
-  stroke.setStrokeWidth(0.75);
+  stroke.setColor(Skia.Color(s.accent));
+  stroke.setAlphaf(0.85);
+  stroke.setStrokeWidth(1.25);
   canvas.drawPath(rings.detach(), stroke);
+
+  // Country names, biggest countries first. A name appears once it fits
+  // inside its country at the current zoom, and never on top of another one.
+  const font = s.labelFont;
+  if (font && s.labelWidth.length > 0) {
+    const textPaint = Skia.Paint();
+    textPaint.setAntiAlias(true);
+    textPaint.setColor(Skia.Color(s.labelColor));
+    const haloPaint = Skia.Paint();
+    haloPaint.setAntiAlias(true);
+    haloPaint.setStyle(PaintStyle.Stroke);
+    haloPaint.setStrokeJoin(StrokeJoin.Round);
+    haloPaint.setStrokeWidth(3);
+    haloPaint.setColor(Skia.Color(s.labelHalo));
+    const h = LABEL_FONT_SIZE;
+    const placed: number[] = [];
+    let shown = 0;
+    for (let o = 0; o < LABEL_ORDER.length && shown < MAX_LABELS; o++) {
+      const i = LABEL_ORDER[o];
+      const w = s.labelWidth[i];
+      const size = LABEL_SIZE[i];
+      const microstate = size === 0;
+      if (microstate && zoom < MICROSTATE_LABEL_ZOOM) continue;
+      const x1 = LABEL_XYZ[i * 3] * cosL - LABEL_XYZ[i * 3 + 2] * sinL;
+      const z1 = LABEL_XYZ[i * 3] * sinL + LABEL_XYZ[i * 3 + 2] * cosL;
+      const y2 = LABEL_XYZ[i * 3 + 1] * cosP - z1 * sinP;
+      const z2 = LABEL_XYZ[i * 3 + 1] * sinP + z1 * cosP;
+      if (z2 < 0.2) continue;
+      // Shapes near the edge of the globe are foreshortened, so need more room.
+      if (!microstate && w > 2 * Math.sin(Math.min(size, 1.2)) * R * LABEL_FIT * (0.4 + 0.6 * z2)) continue;
+      const px = cx - x1 * R;
+      const py = cy - y2 * R + (microstate ? ringR + 8 : 0);
+      const left = px - w / 2 - 3;
+      const right = px + w / 2 + 3;
+      const top = py - h / 2 - 1;
+      const bottom = py + h / 2 + 1;
+      // Only whole names: never one cut off by the edge of the view…
+      if (left < 2 || right > s.width - 2 || top < 2 || bottom > s.height - 2) continue;
+      // …or by the edge of the globe: its farthest corner must be inside the disc.
+      const fx = Math.abs(px - cx) + w / 2 + 2;
+      const fy = Math.abs(py - cy) + h / 2;
+      if (fx * fx + fy * fy > R * R * 0.94) continue;
+      let clash = false;
+      for (let k = 0; k < placed.length; k += 4) {
+        if (left < placed[k + 2] && right > placed[k] && top < placed[k + 3] && bottom > placed[k + 1]) {
+          clash = true;
+          break;
+        }
+      }
+      if (clash) continue;
+      placed.push(left, top, right, bottom);
+      const text = s.labelText[i];
+      const baseline = py + h * 0.36;
+      canvas.drawText(text, px - w / 2, baseline, haloPaint, font);
+      canvas.drawText(text, px - w / 2, baseline, textPaint, font);
+      shown++;
+    }
+  }
 
   // Find it: dots where wrong guesses landed…
   for (let i = 0; i < s.guessXYZ.length; i += 3) {
@@ -411,9 +486,19 @@ export default function GlobeCanvas({
   flyToCountryId,
   onSelectCountry,
   onTap,
+  showLabels,
 }: GlobeProps) {
   const { colors } = useTheme();
   const t = useT();
+
+  // Country names: on when exploring, off in games where they'd give the answer away.
+  const labelsOn = showLabels ?? !onTap;
+  const labelFont = useFont(Manrope_700Bold, LABEL_FONT_SIZE);
+  const labels = useMemo(() => {
+    if (!labelsOn || !labelFont) return { font: null, text: [] as string[], width: [] as number[] };
+    const text = COUNTRIES.map((c) => t.country(c));
+    return { font: labelFont, text, width: text.map((s) => labelFont.getTextWidth(s)) };
+  }, [labelsOn, labelFont, t]);
   const globeThemeId = useAppStore((s) => s.globeTheme);
   const globeTheme = globeThemeId === "classic" ? undefined : GLOBE_THEME_BY_ID.get(globeThemeId);
   const radius = size / 2;
@@ -472,21 +557,18 @@ export default function GlobeCanvas({
       return -1;
     });
 
-    const markerColorOf = (id: string) => hexToArgb(COUNTRY_BY_ID.get(id)?.accentColor ?? colors.accent);
-    const markerColors: number[] = [];
-    const markerGroup = MARKER_IDS.map((id) => {
-      const color = markerColorOf(id);
-      let g = markerColors.indexOf(color);
-      if (g === -1) g = markerColors.push(color) - 1;
-      return g;
-    });
+    // Microstates have no outline to fill, so a highlight (or focus) fills their ring instead.
     const markerHalo = MARKER_IDS.map((id) => {
       const highlight = highlights?.[id];
-      // Microstates have no outline to fill, so a highlight shows as a halo instead.
-      if (highlight && !COUNTRY_BY_ID.get(id)?.hasBorderGeometry) return highlightColor[highlight];
-      if (id === focusedCountryId) return markerColorOf(id);
+      if (highlight) return highlightColor[highlight];
+      if (id === focusedCountryId) return hexToArgb(colors.accentBright);
       return 0;
     });
+
+    // Names read as light text on dark oceans and dark text on light ones (Antique map, School atlas).
+    const lightOcean = luminance(globeTheme?.ocean?.[1] ?? colors.globeBase) > 0.45;
+    const labelColor = lightOcean ? hexToArgb(globeTheme?.outline ?? "#1E2A36", 0.95) : hexToArgb("#F3ECDA", 0.92);
+    const labelHalo = lightOcean ? hexToArgb(globeTheme?.land ?? "#F4EEDC", 0.85) : hexToArgb(globeTheme?.ocean?.[2] ?? colors.background, 0.8);
 
     const guessXYZ = (guesses ?? []).flatMap((g) => lonLatToXYZ(g.at));
     const withArrow = [...(guesses ?? [])].reverse().find((g) => g.toward);
@@ -511,11 +593,14 @@ export default function GlobeCanvas({
       groupColors,
       groupAlphas,
       featureGroup,
-      markerColors,
-      markerGroup,
       markerHalo,
+      labelFont: labels.font,
+      labelText: labels.text,
+      labelWidth: labels.width,
+      labelColor,
+      labelHalo,
     };
-  }, [colors, globeTheme, layer, masteryByCca3, highlights, guesses, focusedCountryId, width, height, radius]);
+  }, [colors, globeTheme, layer, masteryByCca3, highlights, guesses, focusedCountryId, width, height, radius, labels]);
 
   const picture = useDerivedValue(
     () => createPicture((canvas) => drawGlobe(canvas, lambda.value, phi.value, zoom.value, style), { width, height }),

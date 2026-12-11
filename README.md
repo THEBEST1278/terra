@@ -43,7 +43,7 @@ export on every push to `main` and on every pull request.
 Every push to `main` publishes the web app to GitHub Pages
 (`.github/workflows/deploy-web.yml`), at
 `https://<owner>.github.io/<repo>/`, for this repository
-https://businessempirehtml.github.io/terra/. One-time setup: in the repository's
+https://thebest1278.github.io/terra/. One-time setup: in the repository's
 **Settings → Pages → Build and deployment**, set **Source** to **GitHub
 Actions**.
 
@@ -68,8 +68,13 @@ How it works on a static host:
   worklet re-projects the whole map into a single `SkPicture` each frame, so
   dragging never re-renders React. The spot you grab stays under your finger,
   a flick keeps it spinning, and pinching zooms toward your fingers, up to
-  12×, deep enough to tap Luxembourg. Tap any country (or its marker, for
-  microstates) to fly there. Four layers, each with a plain-language legend:
+  12×, deep enough to tap Luxembourg. Country names appear as soon as they
+  fit inside their country, biggest first and never overlapping, so zooming
+  into Europe reads like an atlas. The only markers are small rings for the 29
+  microstates too small to have an outline at this scale. Tap any country to
+  fly there. Each frame projects every outline into one reusable buffer and
+  draws it once for both fill and border, with no per-point garbage. Four
+  layers, each with a plain-language legend:
   **Borders**, **Population** (how many people), **Density** (how crowded,
   explained without assuming anyone knows what a km² looks like) and
   **Mastery**, where countries light up as you learn them.
@@ -135,12 +140,20 @@ How it works on a static host:
   it survives being read aloud), so no server is needed. Enter a code from
   the Learn tab, or open the link.
 - **Travel Route**: get from one country to another by crossing land
-  borders, in as few moves as you can. Five routes a round, from 3 to 6
-  borders long; par is the shortest possible route (breadth-first search over
-  the border graph). Move by tapping a neighbor on the globe or a chip below
-  it. The globe shows your trail, the destination and where you can go next,
-  and after each move it says how far the destination is and which way. 3
-  points at par, 2 within two extra moves, 1 within five.
+  borders, in as few moves as you can. Par is the shortest possible route
+  (breadth-first search over the border graph). Pick a trip:
+  - **Short trips**: 5 routes, 3–6 borders each.
+  - **Long hauls**: 5 routes, 7–11 borders.
+  - **Epic journeys**: 3 routes, 12–16 borders, across continents.
+  - **Plan your own**: pick any start and destination, e.g. Laos to Zimbabwe
+    (12 borders). The longest land trip on Earth is Lesotho to Timor-Leste, at 18.
+
+  Move by tapping a neighbor on the globe or a chip below it. The globe shows
+  your trail, the destination, where you can go next and country names, and
+  after each move it says how far the destination is and which way. Scoring
+  is 3 points at par, 2 for a small detour and 1 for a bigger one. Detours
+  scale with the trip: 2 and 5 extra moves on short routes, a quarter and 60%
+  of par on long ones.
 - **Mystery Country**: up to eight clues, from vague to specific
   (continent, population, area, neighbors, region, currency, the capital's
   first letter, then the flag), and you can guess any time. Fewer clues, more
@@ -287,6 +300,16 @@ hand-written and never touched by the generator.
   compressed) the first time the globe is shown. Native apps don't.
 
 ## Changelog
+
+### Longer trips and a cleaner globe (December 2026)
+
+- **Travel Route** has Short, Long and Epic trips (up to 16 borders) and
+  "Plan your own trip" (any start and destination with a land route).
+- **The globe** has no more colored dots: country names appear as they fit,
+  and microstates get a small ring. Dragging is smoother, with about 35% less
+  drawing work per frame in a scripted web benchmark, even with the names.
+  Names stay hidden in Find it.
+- Find it is no longer listed twice on the Learn tab.
 
 ### New games, rewards and a web address (November 2026)
 

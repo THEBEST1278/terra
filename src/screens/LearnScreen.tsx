@@ -292,7 +292,8 @@ export default function LearnScreen() {
 
           <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.section, { color: colors.textMuted, marginBottom: space.sm }]}>{t("learn.modes").toUpperCase()}</Text>
           <View style={{ gap: space.sm }}>
-            {QUIZ_CATEGORIES.map((cat) => (
+            {/* Find it has its own card above (rounds, endless, challenges), so it isn't repeated here. */}
+            {QUIZ_CATEGORIES.filter((cat) => cat.key !== "locate").map((cat) => (
               <Pressable
                 key={cat.key}
                 onPress={() => router.push(`/quiz/${cat.key}`)}

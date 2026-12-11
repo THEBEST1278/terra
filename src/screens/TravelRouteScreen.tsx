@@ -14,6 +14,7 @@ import { COUNTRIES } from "../data/countries";
 import { compassName } from "../quiz/locateHints";
 import {
   buildRouteRound,
+  customRoute,
   currentCountry,
   giveUp,
   move,
@@ -22,8 +23,12 @@ import {
   routeHint,
   shortestPath,
   startRoute,
+  TRIP_LENGTHS,
+  type Route,
   type RouteState,
+  type TripLength,
 } from "../quiz/travelRoute";
+import { CountrySearchSheet } from "../components/search/CountrySearchSheet";
 import { ROUTE_MAX_POINTS } from "../gamification/gameScoring";
 import { recordGameResult, whenAnswersSaved } from "../quiz/answerRecorder";
 import { checkForRewards } from "../gamification/checkAchievements";
@@ -32,13 +37,185 @@ import type { Achievement, Expedition } from "../gamification/types";
 
 const COUNTRY_BY_ID = new Map(COUNTRIES.map((c) => [c.id, c]));
 
+type Trip = { kind: TripLength; round: Route[] } | { kind: "custom"; round: Route[] };
+
+function newTrip(kind: TripLength): Trip {
+  return { kind, round: buildRouteRound(Math.random, kind) };
+}
+
 /**
  * Travel Route: cross land borders from one country to another in as few
- * moves as you can. Five routes a round, each a little longer; par is the
- * shortest possible route. Move by tapping a neighboring country on the
- * globe or one of the chips below it.
+ * moves as you can; par is the shortest possible route. Pick a trip length
+ * (short hops to cross-continent epics) or plan your own, then move by tapping
+ * a neighboring country on the globe or one of the chips below it.
  */
 export default function TravelRouteScreen() {
+  const [trip, setTrip] = useState<Trip | null>(null);
+  const [plays, setPlays] = useState(0);
+  if (!trip) return <TripPicker onChoose={setTrip} />;
+  return (
+    <TravelRouteGame
+      key={plays}
+      round={trip.round}
+      onPlayAgain={() => {
+        // Same kind of trip again: a fresh round, or the same planned route.
+        setTrip(trip.kind === "custom" ? trip : newTrip(trip.kind));
+        setPlays((n) => n + 1);
+      }}
+      onNewTrip={() => {
+        setTrip(null);
+        setPlays((n) => n + 1);
+      }}
+    />
+  );
+}
+
+const TRIP_ICON: Record<TripLength, React.ComponentProps<typeof Ionicons>["name"]> = {
+  short: "walk-outline",
+  long: "car-outline",
+  epic: "airplane-outline",
+};
+
+/** Choose how long the trip is, or plan your own from A to B. */
+function TripPicker({ onChoose }: { onChoose: (trip: Trip) => void }) {
+  const { colors, type, space, radius } = useTheme();
+  const t = useT();
+  const goBack = useSafeBack();
+  const [planning, setPlanning] = useState(false);
+  const [from, setFrom] = useState<string | null>(null);
+  const [to, setTo] = useState<string | null>(null);
+  const [picking, setPicking] = useState<"from" | "to" | null>(null);
+  const name = (id: string) => {
+    const c = COUNTRY_BY_ID.get(id);
+    return c ? t.country(c) : id;
+  };
+  const planned = from && to ? customRoute(from, to) : null;
+  const plannedNote =
+    !from || !to
+      ? null
+      : from === to
+        ? t("route.sameCountry")
+        : planned
+          ? planned.par === 1
+            ? t("route.customParOne")
+            : t("route.customPar", { count: planned.par })
+          : t("route.noLandRoute", { from: name(from), to: name(to) });
+
+  const option = (key: string, icon: React.ComponentProps<typeof Ionicons>["name"], title: string, meta: string, onPress: () => void) => (
+    <Pressable
+      key={key}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${meta}`}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: space.md,
+        padding: space.md,
+        borderRadius: radius.md,
+        backgroundColor: colors.surfaceRaised,
+        borderWidth: 1,
+        borderColor: colors.border,
+      }}
+    >
+      <Ionicons name={icon} size={24} color={colors.accentSecondary} />
+      <View style={{ flex: 1 }}>
+        <Text style={[type.body, { color: colors.textPrimary, fontFamily: fontFamily.bodySemiBold }]}>{title}</Text>
+        <Text style={[type.bodySmall, { color: colors.textMuted, marginTop: 2 }]}>{meta}</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+    </Pressable>
+  );
+
+  const pickRow = (which: "from" | "to", id: string | null) => (
+    <Pressable
+      onPress={() => setPicking(which)}
+      accessibilityRole="button"
+      accessibilityLabel={`${which === "from" ? t("route.from") : t("route.to")}: ${id ? name(id) : t("route.pickCountry")}`}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: space.sm,
+        padding: space.md,
+        borderRadius: radius.md,
+        backgroundColor: colors.surfaceRaised,
+        borderWidth: 1,
+        borderColor: id ? colors.accent : colors.border,
+      }}
+    >
+      <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: colors.textMuted, width: 44 }]}>
+        {(which === "from" ? t("route.from") : t("route.to")).toUpperCase()}
+      </Text>
+      {id && <Flag cca2={COUNTRY_BY_ID.get(id)?.cca2 ?? ""} width={24} />}
+      <Text style={[type.body, { color: id ? colors.textPrimary : colors.textMuted, flex: 1 }]}>{id ? name(id) : t("route.pickCountry")}</Text>
+      <Ionicons name="search" size={16} color={colors.accent} />
+    </Pressable>
+  );
+
+  return (
+    <GradientBackground>
+      <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: space.lg, paddingTop: space.sm }}>
+          <Pressable
+            onPress={planning ? () => setPlanning(false) : goBack}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={planning ? t("common.back") : t("route.quit")}
+          >
+            <Ionicons name={planning ? "chevron-back" : "close"} size={26} color={colors.textPrimary} />
+          </Pressable>
+          <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: colors.textMuted, flex: 1, textAlign: "center", marginRight: 26 }]}>
+            {t("route.title").toUpperCase()}
+          </Text>
+        </View>
+        <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.sm }}>
+          <Text accessibilityRole="header" style={[type.title, { color: colors.textPrimary }]}>
+            {planning ? t("route.custom") : t("route.chooseTitle")}
+          </Text>
+          <Text style={[type.body, { color: colors.textMuted, marginBottom: space.sm }]}>
+            {planning ? t("route.customMeta") : t("route.cardBody")}
+          </Text>
+          {planning ? (
+            <>
+              {pickRow("from", from)}
+              {pickRow("to", to)}
+              {plannedNote && (
+                <Text accessibilityLiveRegion="polite" style={[type.bodySmall, { color: planned ? colors.textSecondary : colors.ember, textAlign: "center", marginTop: space.xs }]}>
+                  {plannedNote}
+                </Text>
+              )}
+              <PrimaryButton
+                label={t("route.startTrip")}
+                onPress={() => planned && onChoose({ kind: "custom", round: [planned] })}
+                style={{ marginTop: space.md, opacity: planned ? 1 : 0.5 }}
+              />
+            </>
+          ) : (
+            <>
+              {TRIP_LENGTHS.map((kind) =>
+                option(kind, TRIP_ICON[kind], t(`route.${kind}`), t(`route.${kind}Meta`), () => onChoose(newTrip(kind)))
+              )}
+              {option("custom", "map-outline", t("route.custom"), t("route.customMeta"), () => setPlanning(true))}
+            </>
+          )}
+        </ScrollView>
+      </SafeAreaView>
+      <CountrySearchSheet
+        visible={picking != null}
+        title={picking === "to" ? t("route.to") : t("route.from")}
+        onClose={() => setPicking(null)}
+        onSelect={(id) => {
+          if (picking === "from") setFrom(id);
+          else setTo(id);
+          setPicking(null);
+        }}
+      />
+    </GradientBackground>
+  );
+}
+
+/** One round: a few routes in a row, then the results. */
+function TravelRouteGame({ round, onPlayAgain, onNewTrip }: { round: Route[]; onPlayAgain: () => void; onNewTrip: () => void }) {
   const { colors, type, space, radius } = useTheme();
   const t = useT();
   const goBack = useSafeBack();
@@ -46,7 +223,6 @@ export default function TravelRouteScreen() {
   const globeSize = Math.min(width - space.lg * 2, height * 0.4, 440);
   const globeHeight = Math.min(globeSize + space.lg, height * 0.42);
 
-  const [round, setRound] = useState(() => buildRouteRound());
   const [index, setIndex] = useState(0);
   const [state, setState] = useState<RouteState>(() => startRoute(round[0]));
   const [scores, setScores] = useState<number[]>([]);
@@ -128,17 +304,6 @@ export default function TravelRouteScreen() {
     setNote(null);
   };
 
-  const playAgain = () => {
-    const fresh = buildRouteRound();
-    setRound(fresh);
-    setIndex(0);
-    setState(startRoute(fresh[0]));
-    setScores([]);
-    setNote(null);
-    setFinished(false);
-    setRewards({ achievements: [], stamps: [] });
-  };
-
   useEffect(() => {
     if (!finished) return;
     let cancelled = false;
@@ -169,7 +334,10 @@ export default function TravelRouteScreen() {
               {t("route.resultsLine", { par: atPar, total: round.length })}
             </Text>
             <RewardsCard achievements={rewards.achievements} stamps={rewards.stamps} />
-            <PrimaryButton label={t("route.playAgain")} onPress={playAgain} style={{ marginTop: space.xl, width: "100%" }} />
+            <PrimaryButton label={t("route.playAgain")} onPress={onPlayAgain} style={{ marginTop: space.xl, width: "100%" }} />
+            <Pressable onPress={onNewTrip} accessibilityRole="button" style={{ marginTop: space.md, padding: space.sm }}>
+              <Text style={[type.body, { color: colors.accent, fontFamily: fontFamily.bodySemiBold }]}>{t("route.newTrip")}</Text>
+            </Pressable>
             <Pressable onPress={goBack} accessibilityRole="button" style={{ marginTop: space.md, padding: space.sm }}>
               <Text style={[type.body, { color: colors.textMuted }]}>{t("common.done")}</Text>
             </Pressable>
@@ -247,6 +415,7 @@ export default function TravelRouteScreen() {
             highlights={highlights}
             flyToCountryId={playing ? here : route.target}
             onTap={onGlobeTap}
+            showLabels
           />
         </View>
 

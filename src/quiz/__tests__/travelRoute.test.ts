@@ -1,6 +1,9 @@
 import {
   BORDER_GRAPH,
   buildRouteRound,
+  customRoute,
+  TRIP_LENGTHS,
+  TRIP_PARS,
   distancesFrom,
   giveUp,
   move,
@@ -62,6 +65,29 @@ describe("picking routes", () => {
     expect(round.map((r) => r.par)).toEqual([...ROUND_PARS]);
     const ends = round.flatMap((r) => [r.start, r.target]);
     expect(new Set(ends).size).toBe(ends.length);
+  });
+});
+
+describe("longer trips", () => {
+  it("builds long and epic rounds with the promised pars", () => {
+    for (const length of TRIP_LENGTHS) {
+      const round = buildRouteRound(seededRng(11), length);
+      expect(round.map((r) => r.par)).toEqual([...TRIP_PARS[length]]);
+      for (const r of round) expect(shortestPath(r.start, r.target)!.length - 1).toBe(r.par);
+    }
+    expect(Math.max(...TRIP_PARS.epic)).toBeGreaterThanOrEqual(16);
+  });
+
+  it("plans your own trip, like Laos to Zimbabwe", () => {
+    expect(customRoute("LAO", "ZWE")).toEqual({ start: "LAO", target: "ZWE", par: 12 });
+    expect(customRoute("LSO", "TLS")?.par).toBe(18); // the longest land trip on Earth
+    expect(customRoute("ESP", "JPN")).toBeNull(); // Japan is an island
+    expect(customRoute("FRA", "FRA")).toBeNull();
+  });
+
+  it("lets longer trips take proportionally longer detours", () => {
+    // Par 16: 2 points within 4 extra moves, 1 point within 10.
+    expect([16, 20, 21, 26, 27].map((m) => routePoints(m, 16))).toEqual([3, 2, 1, 1, 0]);
   });
 });
 

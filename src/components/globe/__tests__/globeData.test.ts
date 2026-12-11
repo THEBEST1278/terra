@@ -1,6 +1,20 @@
 import { COUNTRIES } from "../../../data/countries";
 import { project } from "../../../utils/geo";
-import { BORDERS, GRATICULE, MARKER_IDS, MARKER_XYZ, hexToArgb, hitTest, nearestAngle, rotationToCenter } from "../globeData";
+import {
+  BORDERS,
+  GRATICULE,
+  LABEL_IDS,
+  LABEL_ORDER,
+  LABEL_SIZE,
+  LABEL_XYZ,
+  MARKER_IDS,
+  MARKER_XYZ,
+  MAX_RING_LENGTH,
+  hexToArgb,
+  hitTest,
+  nearestAngle,
+  rotationToCenter,
+} from "../globeData";
 
 const byId = new Map(COUNTRIES.map((c) => [c.id, c]));
 const centeredOn = (id: string, radius = 150) => {
@@ -19,10 +33,14 @@ describe("flattened geometry", () => {
     }
   });
 
-  it("has a graticule and one marker per country", () => {
+  it("has a graticule and one marker ring per microstate", () => {
     expect(GRATICULE.ringStart.length).toBeGreaterThan(10);
-    expect(MARKER_IDS).toHaveLength(COUNTRIES.length);
-    expect(MARKER_XYZ).toHaveLength(COUNTRIES.length * 3);
+    // Only microstates (no outline at this scale) get a marker ring.
+    const microstates = COUNTRIES.filter((c) => !c.hasBorderGeometry);
+    expect(MARKER_IDS).toEqual(microstates.map((c) => c.id));
+    expect(MARKER_IDS).toContain("VAT");
+    expect(MARKER_IDS).not.toContain("FRA");
+    expect(MARKER_XYZ).toHaveLength(microstates.length * 3);
   });
 });
 
@@ -63,9 +81,50 @@ describe("hitTest", () => {
     expect(hitTest(150, 150, centeredOn("SMR")).countryId).toBe("SMR");
   });
 
-  it("reports every marker within reach, nearest first", () => {
+  it("reports small countries within reach, nearest first", () => {
     const hit = hitTest(150, 150, centeredOn("LUX"));
     expect(hit.nearbyIds[0]).toBe("LUX");
+  });
+
+  it("doesn't treat big countries' centres as extra targets", () => {
+    expect(hitTest(150, 150, centeredOn("FRA")).nearbyIds).not.toContain("FRA");
+  });
+});
+
+describe("country name labels", () => {
+  it("has an anchor and a size for every country, biggest first", () => {
+    expect(LABEL_IDS).toHaveLength(COUNTRIES.length);
+    expect(LABEL_XYZ).toHaveLength(COUNTRIES.length * 3);
+    expect(LABEL_ORDER).toHaveLength(COUNTRIES.length);
+    expect(new Set(LABEL_ORDER).size).toBe(COUNTRIES.length);
+    expect(LABEL_IDS[LABEL_ORDER[0]]).toBe("RUS");
+    for (let i = 0; i < COUNTRIES.length; i++) {
+      expect(Math.hypot(LABEL_XYZ[i * 3], LABEL_XYZ[i * 3 + 1], LABEL_XYZ[i * 3 + 2])).toBeCloseTo(1, 6);
+      // Only microstates (no outline) have no size; they get a name when zoomed right in.
+      expect(LABEL_SIZE[i] === 0).toBe(!COUNTRIES[i].hasBorderGeometry);
+    }
+    const size = (id: string) => LABEL_SIZE[LABEL_IDS.indexOf(id)];
+    expect(size("RUS")).toBeGreaterThan(size("FRA"));
+    expect(size("FRA")).toBeGreaterThan(size("BEL"));
+  });
+
+  it("anchors names on land", () => {
+    // (Archipelagos like Indonesia are labelled between their islands, as in an atlas.)
+    for (const id of ["FRA", "USA", "NOR", "CHL", "BRA", "CAN"]) {
+      const i = LABEL_IDS.indexOf(id);
+      const [x, y, z] = LABEL_XYZ.slice(i * 3, i * 3 + 3);
+      const lon = (Math.atan2(z, x) * 180) / Math.PI;
+      const lat = (Math.asin(y) * 180) / Math.PI;
+      const view = { rotation: rotationToCenter(lat, lon), radius: 150, cx: 150, cy: 150 };
+      // The anchor is on (or a short tap from) the country itself.
+      const hit = hitTest(150, 150, view);
+      const nearIt = [hitTest(150, 150, view), hitTest(158, 150, view), hitTest(142, 150, view), hitTest(150, 158, view), hitTest(150, 142, view)];
+      expect([id, hit.countryId === id || nearIt.some((h) => h.countryId === id)]).toEqual([id, true]);
+    }
+  });
+
+  it("sizes the reusable projection buffer for the longest ring", () => {
+    expect(MAX_RING_LENGTH).toBe(Math.max(...BORDERS.ringLength));
   });
 });
 

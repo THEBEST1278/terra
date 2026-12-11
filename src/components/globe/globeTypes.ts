@@ -46,4 +46,9 @@ export interface GlobeProps {
   onSelectCountry?: (cca3: string) => void;
   /** Game mode: report every tap as-is (country or open ocean), without moving the globe. */
   onTap?: (hit: GlobeHit) => void;
+  /**
+   * Country names on the globe (each appears once it fits inside its country).
+   * Defaults to on for exploring and off in tap games, where they'd give answers away.
+   */
+  showLabels?: boolean;
 }

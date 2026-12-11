@@ -47,6 +47,8 @@ function buildRings(rings: { ring: Ring; feature: number }[]): RingGeometry {
 /** Feature ids in drawing order (includes unmatched/territory shapes, which are drawn but never selectable). */
 export const FEATURE_IDS = WORLD_BORDERS.map((f) => f.id);
 export const BORDERS = buildRings(WORLD_BORDERS.flatMap((f, feature) => f.outerRings.map((ring) => ({ ring: ring as Ring, feature }))));
+/** Longest ring, so a frame can project every ring into one reusable buffer. */
+export const MAX_RING_LENGTH = Math.max(...BORDERS.ringLength);
 export const GRATICULE = buildRings(graticuleRings(30).map((ring) => ({ ring, feature: -1 })));
 
 /**
@@ -144,10 +146,55 @@ export function solveAnchorRotation(
   return best;
 }
 
-/** One marker per country at its centroid (the only way to reach microstates without outlines). */
-export const MARKER_IDS = COUNTRIES.map((c) => c.id);
+/**
+ * Microstates: countries too small to have an outline at this map scale
+ * (Vatican City, Monaco, Tuvalu…). They get a small ring on the globe so
+ * there's something to see and tap.
+ */
+export const MARKER_IDS = COUNTRIES.filter((c) => !c.hasBorderGeometry).map((c) => c.id);
 export const MARKER_XYZ: number[] = [];
-for (const c of COUNTRIES) pushXYZ(MARKER_XYZ, c.latlng[1], c.latlng[0]);
+for (const id of MARKER_IDS) {
+  const c = COUNTRY_BY_ID.get(id)!;
+  pushXYZ(MARKER_XYZ, c.latlng[1], c.latlng[0]);
+}
+
+/**
+ * Country name labels, in COUNTRIES order. Each has an anchor point and an
+ * angular size (radians) — roughly the radius of the country's largest
+ * landmass — so a frame can tell whether the name fits inside the country at
+ * the current zoom. Microstates have size 0 and only get a name when zoomed
+ * in close. LABEL_ORDER lists label indices biggest country first, which is
+ * also the order they claim space in when names would overlap.
+ */
+export const LABEL_IDS = COUNTRIES.map((c) => c.id);
+export const LABEL_XYZ: number[] = [];
+export const LABEL_SIZE: number[] = [];
+{
+  const largestRingCap = new Map<string, { center: [number, number, number]; angle: number }>();
+  for (let r = 0; r < BORDERS.ringStart.length; r++) {
+    const id = FEATURE_IDS[BORDERS.ringFeature[r]];
+    const angle = RING_CAPS[r * 4 + 3];
+    const prev = largestRingCap.get(id);
+    if (!prev || angle > prev.angle) {
+      largestRingCap.set(id, { center: [RING_CAPS[r * 4], RING_CAPS[r * 4 + 1], RING_CAPS[r * 4 + 2]], angle });
+    }
+  }
+  for (const c of COUNTRIES) {
+    const cap = c.hasBorderGeometry ? largestRingCap.get(c.id) : undefined;
+    const anchor: number[] = [];
+    pushXYZ(anchor, c.latlng[1], c.latlng[0]);
+    let [x, y, z] = anchor;
+    if (cap) {
+      // The dataset's centre point can sit off the main landmass (or in the
+      // sea for island chains); fall back to the landmass's own centre then.
+      const off = Math.acos(Math.max(-1, Math.min(1, x * cap.center[0] + y * cap.center[1] + z * cap.center[2])));
+      if (off > cap.angle * 0.8) [x, y, z] = cap.center;
+    }
+    LABEL_XYZ.push(x, y, z);
+    LABEL_SIZE.push(cap ? cap.angle : 0);
+  }
+}
+export const LABEL_ORDER: number[] = COUNTRIES.map((_, i) => i).sort((a, b) => (COUNTRIES[b].areaKm2 ?? 0) - (COUNTRIES[a].areaKm2 ?? 0));
 
 /** "#RRGGBB" -> 0xAARRGGBB, the integer form Skia.Color accepts (cheap to pass into worklets). */
 export function hexToArgb(hex: string, alpha = 1): number {
@@ -204,26 +251,29 @@ export interface GlobeHit {
   countryId: string | null;
   /** Where on Earth the tap landed, or null if it missed the globe entirely. */
   lonLat: [number, number] | null;
-  /** Every country whose marker is within reach of the tap, nearest first. */
+  /** Small countries whose centre is within reach of the tap, nearest first (so tiny targets stay fair). */
   nearbyIds: string[];
 }
 
-const MARKER_HIT_RADIUS = 16; // px — generous tap target for small markers
+const SMALL_HIT_RADIUS = 16; // px — generous tap target for small countries
+/** Countries small enough that a tap just next to them should still count: microstates, and anything under this area. */
+const SMALL_COUNTRY_KM2 = 25_000;
+const SMALL_TARGETS = COUNTRIES.filter((c) => !c.hasBorderGeometry || (c.areaKm2 ?? 0) < SMALL_COUNTRY_KM2);
 
 /**
  * Resolves a tap at view coordinates (x, y). Prefers the outline that
- * contains the tap, unless a marker for a microstate (no outline at this map
- * scale) is within reach — so San Marino stays tappable inside Italy.
+ * contains the tap, unless a microstate (no outline at this map scale) is
+ * within reach — so San Marino stays tappable inside Italy.
  */
 export function hitTest(x: number, y: number, view: GlobeView): GlobeHit {
   const lonLat = unproject((x - view.cx) / view.radius, (y - view.cy) / view.radius, view.rotation);
 
   const near: { id: string; dist: number }[] = [];
-  for (const c of COUNTRIES) {
+  for (const c of SMALL_TARGETS) {
     const p = project(c.latlng[1], c.latlng[0], view.rotation);
     if (!p.visible) continue;
     const dist = Math.hypot(view.cx + p.x * view.radius - x, view.cy + p.y * view.radius - y);
-    if (dist <= MARKER_HIT_RADIUS) near.push({ id: c.id, dist });
+    if (dist <= SMALL_HIT_RADIUS) near.push({ id: c.id, dist });
   }
   near.sort((a, b) => a.dist - b.dist);
   const nearest = near[0];
