@@ -8,9 +8,21 @@ import { shuffle, type Rng } from "../utils/random";
  * as few moves as you can. "Par" is the shortest possible route.
  */
 
-export const ROUTES_PER_ROUND = 5;
-/** Par for each route in a round: it gets harder as you go. */
-export const ROUND_PARS = [3, 4, 4, 5, 6] as const;
+/**
+ * Trip lengths to choose from. Each lists the par of every route in the
+ * round, rising as you go. The longest land route on Earth is 18 crossings
+ * (Lesotho to Timor-Leste); Laos to Zimbabwe is 12.
+ */
+export type TripLength = "short" | "long" | "epic";
+export const TRIP_PARS: Record<TripLength, readonly number[]> = {
+  short: [3, 4, 4, 5, 6],
+  long: [7, 8, 9, 10, 11],
+  epic: [12, 14, 16],
+};
+export const TRIP_LENGTHS: readonly TripLength[] = ["short", "long", "epic"];
+/** The short round (kept for older callers). */
+export const ROUND_PARS = TRIP_PARS.short;
+export const ROUTES_PER_ROUND = ROUND_PARS.length;
 
 const byId = new Map(COUNTRIES.map((c) => [c.id, c]));
 
@@ -102,14 +114,24 @@ export function pickRoute(par: number, rng: Rng = Math.random, avoid: ReadonlySe
 }
 
 /** A round of routes with rising par, no country used as a start or end twice. */
-export function buildRouteRound(rng: Rng = Math.random): Route[] {
+export function buildRouteRound(rng: Rng = Math.random, length: TripLength = "short"): Route[] {
   const used = new Set<string>();
-  return ROUND_PARS.map((par) => {
+  return TRIP_PARS[length].map((par) => {
     const route = pickRoute(par, rng, used);
     used.add(route.start);
     used.add(route.target);
     return route;
   });
+}
+
+/**
+ * A trip you plan yourself. Null when there's no land route between the two
+ * (different landmasses, an island, or the same country twice).
+ */
+export function customRoute(start: string, target: string): Route | null {
+  if (start === target) return null;
+  const path = shortestPath(start, target);
+  return path ? { start, target, par: path.length - 1 } : null;
 }
 
 /** How far the target is from the country you're in (its centre to the target's nearest edge), and which way. */

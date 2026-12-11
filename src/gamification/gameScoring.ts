@@ -6,13 +6,18 @@
 /** XP per point. The activity log stores XP, so points = XP / this. */
 export const XP_PER_GAME_POINT = 5;
 
-/** Travel Route: 3 points at par, 2 within two extra moves, 1 within five, 0 beyond (or if you give up). */
+/**
+ * Travel Route: 3 points at par, 2 for a small detour, 1 for a bigger one,
+ * 0 beyond that (or if you give up). Longer trips allow proportionally longer
+ * detours: two or five extra moves on short routes, a quarter or 60% of par
+ * on long ones (four or ten extra moves on a 16-border epic).
+ */
 export const ROUTE_MAX_POINTS = 3;
 export function routePoints(moves: number, par: number): number {
   const extra = moves - par;
   if (extra <= 0) return 3;
-  if (extra <= 2) return 2;
-  if (extra <= 5) return 1;
+  if (extra <= Math.max(2, Math.round(par * 0.25))) return 2;
+  if (extra <= Math.max(5, Math.round(par * 0.6))) return 1;
   return 0;
 }
 
