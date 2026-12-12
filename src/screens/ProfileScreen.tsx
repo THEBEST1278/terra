@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -14,6 +14,7 @@ import { achievementStore } from "../services/achievementStore";
 import { ACHIEVEMENTS } from "../gamification/achievements";
 import type { StatsSnapshot, UnlockedAchievement } from "../gamification/types";
 import { useT } from "../i18n/useT";
+import { PRIVACY_POLICY_URL } from "../utils/links";
 import { checkForNewStamps, loadStamps, type Stamp } from "../gamification/passport";
 import { EXPEDITIONS } from "../gamification/expeditions";
 import { GlobeStylePicker, PassportStamps } from "../components/gamification/Passport";
@@ -198,6 +199,14 @@ export default function ProfileScreen() {
           <Text style={[type.bodySmall, { color: colors.textMuted, marginTop: space.lg, textAlign: "center" }]}>
             {t("profile.footer")}
           </Text>
+          <Pressable
+            onPress={() => Linking.openURL(PRIVACY_POLICY_URL).catch(() => {})}
+            accessibilityRole="link"
+            hitSlop={8}
+            style={{ alignSelf: "center", marginTop: space.sm, padding: space.xs }}
+          >
+            <Text style={[type.bodySmall, { color: colors.textMuted, textDecorationLine: "underline" }]}>{t("profile.privacy")}</Text>
+          </Pressable>
         </ScrollView>
       </SafeAreaView>
     </GradientBackground>

@@ -748,6 +748,7 @@ export default function GlobeCanvas({
         accessible
         accessibilityRole="image"
         accessibilityLabel={t("globe.a11y")}
+        testID="globe"
         accessibilityHint={
           onTap
             ? t("globe.gameHint")

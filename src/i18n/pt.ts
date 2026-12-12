@@ -263,6 +263,7 @@ export const pt: Record<TranslationKey, string> = {
   "profile.themeLight": "Claro",
   "profile.themeDark": "Escuro",
   "profile.footer": "Desafios diários e expedições ficam na aba Aprender.",
+  "profile.privacy": "Política de privacidade",
 
   // ---- Expeditions -------------------------------------------------------------------
   "expeditions.intro": "Um país conta para uma expedição quando você chega ao nível {level} ({percent}% de domínio) nele.",

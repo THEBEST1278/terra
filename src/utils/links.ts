@@ -22,3 +22,6 @@ export function shareableUrl(path: string): string {
   if (Platform.OS === "web" && typeof window !== "undefined") return `${window.location.origin}${WEB_BASE_URL}/${clean}`;
   return Linking.createURL(clean);
 }
+
+/** The privacy policy (public/privacy.html, published with the web app). Stores require a stable public address. */
+export const PRIVACY_POLICY_URL = "https://thebest1278.github.io/terra/privacy.html";
