@@ -8,6 +8,7 @@ import es04 from "./es/04.json";
 import es05 from "./es/05.json";
 import es06 from "./es/06.json";
 import es07 from "./es/07.json";
+import es08 from "./es/08.json";
 import fr00 from "./fr/00.json";
 import fr01 from "./fr/01.json";
 import fr02 from "./fr/02.json";
@@ -16,6 +17,7 @@ import fr04 from "./fr/04.json";
 import fr05 from "./fr/05.json";
 import fr06 from "./fr/06.json";
 import fr07 from "./fr/07.json";
+import fr08 from "./fr/08.json";
 import de00 from "./de/00.json";
 import de01 from "./de/01.json";
 import de02 from "./de/02.json";
@@ -24,6 +26,7 @@ import de04 from "./de/04.json";
 import de05 from "./de/05.json";
 import de06 from "./de/06.json";
 import de07 from "./de/07.json";
+import de08 from "./de/08.json";
 import pt00 from "./pt/00.json";
 import pt01 from "./pt/01.json";
 import pt02 from "./pt/02.json";
@@ -32,11 +35,12 @@ import pt04 from "./pt/04.json";
 import pt05 from "./pt/05.json";
 import pt06 from "./pt/06.json";
 import pt07 from "./pt/07.json";
+import pt08 from "./pt/08.json";
 
 /** Translated country stories, by language, merged from their chunks. */
 export const STORY_CHUNKS: Record<string, StoryChunk[]> = {
-  es: [es00, es01, es02, es03, es04, es05, es06, es07] as StoryChunk[],
-  fr: [fr00, fr01, fr02, fr03, fr04, fr05, fr06, fr07] as StoryChunk[],
-  de: [de00, de01, de02, de03, de04, de05, de06, de07] as StoryChunk[],
-  pt: [pt00, pt01, pt02, pt03, pt04, pt05, pt06, pt07] as StoryChunk[],
+  es: [es00, es01, es02, es03, es04, es05, es06, es07, es08] as StoryChunk[],
+  fr: [fr00, fr01, fr02, fr03, fr04, fr05, fr06, fr07, fr08] as StoryChunk[],
+  de: [de00, de01, de02, de03, de04, de05, de06, de07, de08] as StoryChunk[],
+  pt: [pt00, pt01, pt02, pt03, pt04, pt05, pt06, pt07, pt08] as StoryChunk[],
 };
