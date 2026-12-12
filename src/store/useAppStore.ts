@@ -22,12 +22,16 @@ interface AppState {
   reminderHour: number | null;
   /** Globe style (unlocked with passport stamps). */
   globeTheme: GlobeThemeId;
+  /** Your display name ("" = not set) and avatar emoji ("" = default). */
+  profileName: string;
+  profileAvatar: string;
   toggleFavorite: (cca3: string) => void;
   recordVisit: (cca3: string) => void;
   setThemeMode: (mode: ThemeMode) => void;
   setLanguageMode: (mode: LanguageMode) => void;
   setReminderHour: (hour: number | null) => void;
   setGlobeTheme: (id: GlobeThemeId) => void;
+  setProfile: (profile: { name: string; avatar: string }) => void;
   hydrateFromDisk: () => Promise<void>;
 }
 
@@ -59,6 +63,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   languageMode: "system",
   reminderHour: null,
   globeTheme: "classic",
+  profileName: "",
+  profileAvatar: "",
 
   toggleFavorite: (cca3) => {
     const next = new Set(get().favorites);
@@ -95,9 +101,14 @@ export const useAppStore = create<AppState>((set, get) => ({
     storage.saveGlobeTheme(id).catch(() => {});
   },
 
+  setProfile: ({ name, avatar }) => {
+    set({ profileName: name, profileAvatar: avatar });
+    storage.saveProfile({ name, avatar }).catch(() => {});
+  },
+
   hydrateFromDisk: async () => {
     try {
-      const [favorites, recents, themeMode, languageMode, reminderHour, globeTheme] = await withTimeout(
+      const [favorites, recents, themeMode, languageMode, reminderHour, globeTheme, profile] = await withTimeout(
         Promise.all([
           storage.loadFavorites(),
           storage.loadRecents(),
@@ -105,6 +116,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           storage.loadLanguageMode(),
           storage.loadReminderHour(),
           storage.loadGlobeTheme(),
+          storage.loadProfile(),
         ]),
         HYDRATE_TIMEOUT_MS
       );
@@ -117,6 +129,8 @@ export const useAppStore = create<AppState>((set, get) => ({
         languageMode: language,
         reminderHour,
         globeTheme: isGlobeThemeId(globeTheme) ? globeTheme : "classic",
+        profileName: profile.name,
+        profileAvatar: profile.avatar,
         hydrated: true,
       });
     } catch {

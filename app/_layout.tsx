@@ -46,6 +46,7 @@ function Nav() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="country/[code]" options={{ presentation: "card" }} />
+        <Stack.Screen name="settings" options={{ presentation: "card" }} />
         {/* Quizzes slide up like a sheet: they're a focused task you finish or close, not a place you navigate through. */}
         {/* No swipe-back on games: a drag that starts near the screen edge should turn the globe, not close the session. */}
         <Stack.Screen name="quiz/[category]" options={{ animation: "slide_from_bottom", gestureEnabled: false }} />

@@ -3,6 +3,7 @@ import { View } from "react-native";
 import {
   BlendMode,
   Canvas,
+  ClipOp,
   createPicture,
   PaintStyle,
   Picture,
@@ -86,6 +87,11 @@ interface FrameStyle {
   /** Fill for land without a data/highlight color (0 alpha = none, the classic look). */
   landColor: number;
   landAlpha: number;
+  /** Border line width; raised-land color (0 = flat); atmosphere glow color (0 = none). */
+  borderWidth: number;
+  extrudeColor: number;
+  glowColor: number;
+  rimColor: number;
   groupColors: number[];
   groupAlphas: number[];
   /** Per feature (FEATURE_IDS order): index into groupColors, or -1 for no fill. */
@@ -252,6 +258,24 @@ function drawGlobe(canvas: SkCanvas, lambdaDeg: number, phiDeg: number, zoom: nu
   stroke.setStyle(PaintStyle.Stroke);
   stroke.setStrokeJoin(StrokeJoin.Round);
 
+  // Atmosphere: a soft halo just outside the globe (some styles only).
+  if (s.glowColor !== 0) {
+    const glowR = R * 1.09;
+    fill.setShader(
+      Skia.Shader.MakeRadialGradient(
+        { x: cx, y: cy },
+        glowR,
+        [Skia.Color(s.glowColor), Skia.Color(s.glowColor), Skia.Color(s.glowColor & 0x00ffffff)],
+        [0, R / glowR, 1],
+        TileMode.Clamp
+      )
+    );
+    fill.setAlphaf(0.6);
+    canvas.drawCircle(cx, cy, glowR, fill);
+    fill.setAlphaf(1);
+    fill.setShader(null);
+  }
+
   // Ocean: a radial gradient lit from the upper left, like an engraved brass globe.
   fill.setShader(
     Skia.Shader.MakeRadialGradient(
@@ -314,6 +338,18 @@ function drawGlobe(canvas: SkCanvas, lambdaDeg: number, phiDeg: number, zoom: nu
     addRing(builders[g >= 0 ? g : groupCount], pts, length);
   }
   const paths: SkPath[] = builders.map((b) => b.detach());
+  // Raised land: a darker copy of every country just below it, kept inside the globe.
+  if (s.extrudeColor !== 0) {
+    const clip = Skia.PathBuilder.Make();
+    clip.addCircle(cx, cy, R);
+    canvas.save();
+    canvas.clipPath(clip.detach(), ClipOp.Intersect, true);
+    canvas.translate(0, 2.5 + Math.min(5, zoom * 1.2));
+    fill.setColor(Skia.Color(s.extrudeColor));
+    fill.setAlphaf(1);
+    for (let g = 0; g <= groupCount; g++) canvas.drawPath(paths[g], fill);
+    canvas.restore();
+  }
   for (let g = 0; g < groupCount; g++) {
     fill.setColor(Skia.Color(s.groupColors[g]));
     fill.setAlphaf(s.groupAlphas[g]);
@@ -325,8 +361,15 @@ function drawGlobe(canvas: SkCanvas, lambdaDeg: number, phiDeg: number, zoom: nu
     canvas.drawPath(paths[groupCount], fill);
   }
   stroke.setColor(Skia.Color(s.accent));
+  if (s.rimColor !== 0) {
+    stroke.setColor(Skia.Color(s.rimColor));
+    stroke.setAlphaf(0.75);
+    stroke.setStrokeWidth(s.borderWidth + 2.2);
+    for (let g = 0; g <= groupCount; g++) canvas.drawPath(paths[g], stroke);
+    stroke.setColor(Skia.Color(s.accent));
+  }
   stroke.setAlphaf(s.outlineAlpha);
-  stroke.setStrokeWidth(0.75);
+  stroke.setStrokeWidth(s.borderWidth);
   for (let g = 0; g <= groupCount; g++) canvas.drawPath(paths[g], stroke);
 
   // Microstates (no outline at this scale): a small ring in the border color,
@@ -566,7 +609,7 @@ export default function GlobeCanvas({
     });
 
     // Names read as light text on dark oceans and dark text on light ones (Antique map, School atlas).
-    const lightOcean = luminance(globeTheme?.ocean?.[1] ?? colors.globeBase) > 0.45;
+    const lightOcean = globeTheme?.labelStyle ? globeTheme.labelStyle === "dark" : luminance(globeTheme?.ocean?.[1] ?? colors.globeBase) > 0.45;
     const labelColor = lightOcean ? hexToArgb(globeTheme?.outline ?? "#1E2A36", 0.95) : hexToArgb("#F3ECDA", 0.92);
     const labelHalo = lightOcean ? hexToArgb(globeTheme?.land ?? "#F4EEDC", 0.85) : hexToArgb(globeTheme?.ocean?.[2] ?? colors.background, 0.8);
 
@@ -588,8 +631,12 @@ export default function GlobeCanvas({
       accent: hexToArgb(globeTheme?.outline ?? colors.accent),
       landColor: hexToArgb(globeTheme?.land ?? colors.background),
       landAlpha: globeTheme?.land ? globeTheme.landAlpha ?? 0.9 : 0,
+      borderWidth: globeTheme?.borderWidth ?? 0.75,
+      extrudeColor: globeTheme?.extrude ? hexToArgb(globeTheme.extrude) : 0,
+      glowColor: globeTheme?.glow ? hexToArgb(globeTheme.glow) : 0,
+      rimColor: globeTheme?.rim ? hexToArgb(globeTheme.rim) : 0,
       background: hexToArgb(colors.background),
-      outlineAlpha: layer === "political" ? 0.55 : 0.35,
+      outlineAlpha: (globeTheme?.borderAlpha ?? 0.55) * (layer === "political" ? 1 : 0.65),
       groupColors,
       groupAlphas,
       featureGroup,

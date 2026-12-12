@@ -309,6 +309,20 @@ hand-written and never touched by the generator.
 
 ## Changelog
 
+### Profile, friends, settings and a cartoon globe (December 2026)
+
+- **Profile** has a header with your name, avatar and level (100 more XP per
+  level), plus a **Friends** list. Save the people you trade challenge codes
+  with, and Terra keeps your head-to-head record. It's stored on the device,
+  with no accounts.
+- **Settings** has its own screen, grouped rows with each setting's current
+  value: name and avatar, daily reminder, language, appearance, globe style,
+  privacy policy, data sources and version.
+- **Cartoon globe style**, free from the start: bright blue sea, raised green
+  land with a light rim, and a glowing atmosphere.
+- Store listing: says up front that Terra is free, with no ads and no in-app
+  purchases. There's a 7th screenshot for it, and a line on the feature graphic.
+
 ### Longer trips and a cleaner globe (December 2026)
 
 - **Travel Route** has Short, Long and Epic trips (up to 16 borders) and

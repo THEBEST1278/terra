@@ -8,6 +8,7 @@ const FIND_BEST_STREAK_KEY = "terra:findEndlessBestStreak";
 const LANGUAGE_KEY = "terra:language";
 const REMINDER_HOUR_KEY = "terra:reminderHour";
 const GLOBE_THEME_KEY = "terra:globeTheme";
+const PROFILE_KEY = "terra:profile";
 
 /** Parses a stored JSON string array, treating anything malformed as empty. */
 function parseStringArray(raw: string | null): string[] {
@@ -76,6 +77,21 @@ export const storage = {
 
   async saveGlobeTheme(id: string): Promise<void> {
     await kv.setItemAsync(GLOBE_THEME_KEY, id);
+  },
+
+  /** Your name and avatar on Profile (and on challenges you send). */
+  async loadProfile(): Promise<{ name: string; avatar: string }> {
+    const raw = await kv.getItemAsync(PROFILE_KEY);
+    try {
+      const value = raw ? (JSON.parse(raw) as { name?: unknown; avatar?: unknown }) : {};
+      return { name: typeof value.name === "string" ? value.name : "", avatar: typeof value.avatar === "string" ? value.avatar : "" };
+    } catch {
+      return { name: "", avatar: "" };
+    }
+  },
+
+  async saveProfile(profile: { name: string; avatar: string }): Promise<void> {
+    await kv.setItemAsync(PROFILE_KEY, JSON.stringify(profile));
   },
 
   /** Longest streak ever reached in endless Find it. */
