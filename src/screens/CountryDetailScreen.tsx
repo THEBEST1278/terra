@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { COUNTRIES } from "../data/countries";
-import { COUNTRY_CONTENT } from "../data/countryContent";
+import { hasTranslatedStories, localizedContent, localizedFunFact } from "../i18n/stories";
 import { useTheme } from "../theme/ThemeProvider";
 import { fontFamily, DENSE_TEXT_MAX_SCALE } from "../theme/tokens";
 import { useAppStore } from "../store/useAppStore";
@@ -49,7 +49,7 @@ export default function CountryDetailScreen({ cca3 }: { cca3: string }) {
   const goBack = useSafeBack();
   const insets = useSafeAreaInsets();
   const country = COUNTRY_BY_ID.get(cca3);
-  const content = COUNTRY_CONTENT[cca3];
+  const content = localizedContent(cca3, t.lang);
   const isFavorite = useAppStore((s) => s.favorites.has(cca3));
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
   const recordVisit = useAppStore((s) => s.recordVisit);
@@ -102,6 +102,7 @@ export default function CountryDetailScreen({ cca3 }: { cca3: string }) {
   const [lat, lng] = country.latlng;
   const name = t.country(country);
   const rank = populationRank(country.id);
+  const funFact = localizedFunFact(country, t.lang);
   const hasStories = Boolean(content?.history || content?.culture || content?.nature || content?.food || content?.landmarks);
 
   return (
@@ -185,7 +186,7 @@ export default function CountryDetailScreen({ cca3 }: { cca3: string }) {
             <FactPill label={t("detail.tld")} value={country.tld?.join(", ") || "—"} wide />
           </View>
 
-          {country.funFact && (
+          {funFact && (
             <View
               style={{
                 backgroundColor: colors.surfaceRaised,
@@ -197,7 +198,7 @@ export default function CountryDetailScreen({ cca3 }: { cca3: string }) {
               }}
             >
               <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: colors.accent, marginBottom: 4 }]}>{t("detail.didYouKnow").toUpperCase()}</Text>
-              <Text style={[type.body, { color: colors.textPrimary }]}>{country.funFact}</Text>
+              <Text style={[type.body, { color: colors.textPrimary }]}>{funFact}</Text>
             </View>
           )}
 
@@ -272,7 +273,7 @@ export default function CountryDetailScreen({ cca3 }: { cca3: string }) {
             </>
           )}
 
-          {hasStories && t.lang !== "en" && (
+          {hasStories && !hasTranslatedStories(cca3, t.lang) && (
             <Text style={[type.bodySmall, { color: colors.textMuted, marginTop: space.lg, fontStyle: "italic" }]}>{t("settings.storiesInEnglish")}</Text>
           )}
 

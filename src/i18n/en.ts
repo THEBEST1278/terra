@@ -530,7 +530,7 @@ export const en = {
   // ---- Settings ----------------------------------------------------------------
   "settings.language": "Language",
   "settings.languageSystem": "Phone setting",
-  "settings.storiesInEnglish": "Country stories, fun facts, languages and currencies are in English for now.",
+  "settings.storiesInEnglish": "Language and currency names are in English for now.",
   "settings.reminders": "Daily reminder",
   "settings.remindersOff": "Off",
   "settings.remindersHint": "A nudge to keep your streak going. It skips days you've already played.",

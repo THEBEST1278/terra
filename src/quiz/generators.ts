@@ -4,7 +4,8 @@ import { shuffle, pickRandom, type Rng } from "../utils/random";
 import { normalizeName } from "../utils/text";
 import type { Continent, Country } from "../types/country";
 import { QUIZ_CATEGORIES, type Question, type QuestionChoice, type QuizCategory } from "./types";
-import { countryName as localName, listJoin, subregionName, t } from "../i18n/core";
+import { countryName as localName, currentLanguage, listJoin, subregionName, t } from "../i18n/core";
+import { localizedContent } from "../i18n/stories";
 
 const byId = new Map(COUNTRIES.map((c) => [c.id, c]));
 
@@ -285,7 +286,10 @@ function generateNeighbor(country: Country, rng: Rng): Question {
 }
 
 function generateLandmark(country: Country, rng: Rng): Question {
-  const landmark = pickRandom(COUNTRY_CONTENT[country.id]!.landmarks!, 1, rng)[0];
+  const all = COUNTRY_CONTENT[country.id]!.landmarks!;
+  const landmark = pickRandom(all, 1, rng)[0];
+  // Shown in the player's language where a translation exists.
+  const local = localizedContent(country.id, currentLanguage())?.landmarks?.[all.indexOf(landmark)] ?? landmark;
   const owners = landmarkOwners.get(normalizeName(landmark.name)) ?? new Set([country.id]);
   const candidates = COUNTRIES.filter((c) => !owners.has(c.id));
   const name = countryName(country);
@@ -294,14 +298,15 @@ function generateLandmark(country: Country, rng: Rng): Question {
     id: `landmark:${country.id}:${nonce()}`,
     category: "landmark",
     countryId: country.id,
-    promptLabel: t("q.landmarkPrompt", { landmark: landmark.name }),
+    promptLabel: t("q.landmarkPrompt", { landmark: local.name }),
     choices: choicesFrom(name, distractors, rng),
-    explanation: t("q.landmarkExplain", { landmark: landmark.name, country: name, note: landmark.note }),
+    explanation: t("q.landmarkExplain", { landmark: local.name, country: name, note: local.note }),
   };
 }
 
 function generateFood(country: Country, rng: Rng): Question {
   const dish = pickRandom(quizzableDishes(country.id), 1, rng)[0];
+  const local = localizedContent(country.id, currentLanguage())?.food?.[(COUNTRY_CONTENT[country.id]?.food ?? []).indexOf(dish)] ?? dish;
   const owners = dishOwners.get(normalizeName(dish.name)) ?? new Set([country.id]);
   const candidates = COUNTRIES.filter((c) => !owners.has(c.id));
   const name = countryName(country);
@@ -310,9 +315,9 @@ function generateFood(country: Country, rng: Rng): Question {
     id: `food:${country.id}:${nonce()}`,
     category: "food",
     countryId: country.id,
-    promptLabel: t("q.foodPrompt", { dish: dish.name }),
+    promptLabel: t("q.foodPrompt", { dish: local.name }),
     choices: choicesFrom(name, distractors, rng),
-    explanation: t("q.foodExplain", { dish: dish.name, country: name, note: dish.note }),
+    explanation: t("q.foodExplain", { dish: local.name, country: name, note: local.note }),
   };
 }
 
