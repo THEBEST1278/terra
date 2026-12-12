@@ -38,6 +38,14 @@ for the web build (the `postinstall` script); it's git-ignored.
 CI (`.github/workflows/ci.yml`) runs the typecheck, the tests and a web
 export on every push to `main` and on every pull request.
 
+### Publishing to the app stores
+
+`store/README.md` is the launch guide. It covers the app IDs (`com.thebest1278.terra`), EAS build
+profiles (`eas.json`), the privacy policy (`public/privacy.html`), the store listing in five
+languages (`store/listing.json`), ready-made screenshots and graphics, and answers for the
+stores' privacy and rating forms. Store screenshots are generated from the real app with
+`npm run store:screenshots` (needs Playwright).
+
 ### Web version (GitHub Pages)
 
 Every push to `main` publishes the web app to GitHub Pages

@@ -49,8 +49,12 @@ function newTrip(kind: TripLength): Trip {
  * (short hops to cross-continent epics) or plan your own, then move by tapping
  * a neighboring country on the globe or one of the chips below it.
  */
-export default function TravelRouteScreen() {
-  const [trip, setTrip] = useState<Trip | null>(null);
+export default function TravelRouteScreen({ from, to }: { from?: string; to?: string } = {}) {
+  // A link like /travel-route?from=LAO&to=ZWE opens that trip directly.
+  const [trip, setTrip] = useState<Trip | null>(() => {
+    const planned = from && to ? customRoute(from.toUpperCase(), to.toUpperCase()) : null;
+    return planned ? { kind: "custom", round: [planned] } : null;
+  });
   const [plays, setPlays] = useState(0);
   if (!trip) return <TripPicker onChoose={setTrip} />;
   return (
@@ -444,6 +448,7 @@ function TravelRouteGame({ round, onPlayAgain, onNewTrip }: { round: Route[]; on
                     onPress={() => advance(id)}
                     accessibilityRole="button"
                     accessibilityLabel={t("route.a11yMove", { country: name(id) })}
+                    testID={`route-move-${id}`}
                     style={{
                       flexDirection: "row",
                       alignItems: "center",

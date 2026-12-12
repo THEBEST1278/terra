@@ -263,6 +263,7 @@ export const de: Record<TranslationKey, string> = {
   "profile.themeLight": "Hell",
   "profile.themeDark": "Dunkel",
   "profile.footer": "Tagesaufgaben und Expeditionen findest du im Tab Lernen.",
+  "profile.privacy": "Datenschutzerklärung",
 
   // ---- Expeditions -------------------------------------------------------------------
   "expeditions.intro": "Ein Land zählt für eine Expedition, sobald du darin die Stufe {level} ({percent} % Können) erreichst.",

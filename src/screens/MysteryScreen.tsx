@@ -194,6 +194,7 @@ export default function MysteryScreen({ mode }: { mode: "daily" | "practice" }) 
               placeholder={t("mystery.guessPlaceholder")}
               placeholderTextColor={colors.textMuted}
               accessibilityLabel={t("mystery.guessLabel")}
+              testID="mystery-guess"
               autoCorrect={false}
               autoCapitalize="words"
               returnKeyType="done"
@@ -232,6 +233,7 @@ export default function MysteryScreen({ mode }: { mode: "daily" | "practice" }) 
                     onPress={() => guess(c.id)}
                     accessibilityRole="button"
                     accessibilityLabel={t.country(c)}
+                    testID={`mystery-suggestion-${c.id}`}
                     style={{ flexDirection: "row", alignItems: "center", gap: space.sm, paddingVertical: 10, paddingHorizontal: space.md, borderTopWidth: 1, borderTopColor: colors.border }}
                   >
                     <Ionicons name={state.wrong.includes(c.id) ? "close-circle" : "help-circle-outline"} size={16} color={state.wrong.includes(c.id) ? colors.ember : colors.textMuted} />
@@ -348,6 +350,7 @@ export default function MysteryScreen({ mode }: { mode: "daily" | "practice" }) 
                     update(revealClue(state));
                   }}
                   accessibilityRole="button"
+                  testID="mystery-next-clue"
                   style={{ alignItems: "center", paddingVertical: space.sm + 2, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border }}
                 >
                   <Text style={[type.body, { color: colors.textPrimary }]}>{t("mystery.nextClue")}</Text>

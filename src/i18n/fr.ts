@@ -267,6 +267,7 @@ export const fr: Record<TranslationKey, string> = {
   "profile.themeLight": "Clair",
   "profile.themeDark": "Sombre",
   "profile.footer": "Les défis du jour et les expéditions sont dans l'onglet Apprendre.",
+  "profile.privacy": "Politique de confidentialité",
 
   // ---- Expeditions -------------------------------------------------------------------
   "expeditions.intro": "Un pays compte pour une expédition dès que tu atteins le niveau {level} ({percent} % de maîtrise) sur ce pays.",

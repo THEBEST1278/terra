@@ -1,0 +1,43 @@
+{
+  "_about": "Headlines for the store screenshots (scripts/store-screenshots.mjs), one per screen, per language.",
+  "en": {
+    "home": "Spin a real globe of 194 countries",
+    "country": "Every country, explained simply",
+    "findit": "Find it on the globe",
+    "route": "Plan epic trips across borders",
+    "mystery": "A new mystery country every day",
+    "profile": "Build streaks and track your progress"
+  },
+  "es": {
+    "home": "Gira un globo real con 194 países",
+    "country": "Cada país, explicado con sencillez",
+    "findit": "Encuéntralo en el globo",
+    "route": "Planea viajes épicos entre fronteras",
+    "mystery": "Un país misterioso nuevo cada día",
+    "profile": "Mantén tus rachas y mira tu progreso"
+  },
+  "fr": {
+    "home": "Fais tourner un vrai globe de 194 pays",
+    "country": "Chaque pays, expliqué simplement",
+    "findit": "Trouve-le sur le globe",
+    "route": "Prépare de grands voyages par la terre",
+    "mystery": "Un nouveau pays mystère chaque jour",
+    "profile": "Enchaîne les séries, suis tes progrès"
+  },
+  "de": {
+    "home": "Dreh einen echten Globus mit 194 Ländern",
+    "country": "Jedes Land, einfach erklärt",
+    "findit": "Finde es auf dem Globus",
+    "route": "Plane epische Reisen über Grenzen",
+    "mystery": "Jeden Tag ein neues Rätselland",
+    "profile": "Halte Serien und verfolge deinen Fortschritt"
+  },
+  "pt": {
+    "home": "Gire um globo real com 194 países",
+    "country": "Cada país, explicado de forma simples",
+    "findit": "Encontre no globo",
+    "route": "Planeje viagens épicas por terra",
+    "mystery": "Um novo país misterioso todo dia",
+    "profile": "Mantenha sequências e veja seu progresso"
+  }
+}

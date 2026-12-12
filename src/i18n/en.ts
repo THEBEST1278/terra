@@ -265,6 +265,7 @@ export const en = {
   "profile.themeLight": "Light",
   "profile.themeDark": "Dark",
   "profile.footer": "Daily challenges and expeditions live in the Learn tab.",
+  "profile.privacy": "Privacy policy",
 
   // ---- Expeditions -------------------------------------------------------------------
   "expeditions.intro": "A country counts toward an expedition once you reach {level} level ({percent}% mastery) on it.",

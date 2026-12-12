@@ -13,7 +13,13 @@
     "check": "npm run typecheck && npm test",
     "data": "node scripts/prepare-data.mjs",
     "postinstall": "setup-skia-web public",
-    "flags": "node scripts/prepare-flags.mjs"
+    "flags": "node scripts/prepare-flags.mjs",
+    "build:android:test": "eas build --platform android --profile preview",
+    "build:android": "eas build --platform android --profile production",
+    "build:ios": "eas build --platform ios --profile production",
+    "submit:android": "eas submit --platform android --profile production",
+    "submit:ios": "eas submit --platform ios --profile production",
+    "store:screenshots": "node scripts/store-screenshots.mjs"
   },
   "jest": {
     "preset": "jest-expo"
