@@ -11,7 +11,8 @@ import { fontFamily, DENSE_TEXT_MAX_SCALE } from "../theme/tokens";
 import { useAppStore } from "../store/useAppStore";
 import { formatCompactNumber, formatLatLng } from "../utils/geo";
 import { areaComparison, densityComparison, populationRank } from "../utils/countryStats";
-import { FactPill, SectionHeader, ComingSoonCard, AnimatedPressable, PrimaryButton } from "../components/ui/Primitives";
+import { FactPill, SectionHeader, AnimatedPressable, PrimaryButton } from "../components/ui/Primitives";
+import { LanguageLab } from "../components/country/LanguageLab";
 import { DishGrid, HistoryTimeline, LandmarkList, ParagraphBlock, ReligionBreakdown } from "../components/country/ContentSections";
 import { progressStore } from "../services/progressStore";
 import { computeMastery } from "../quiz/mastery";
@@ -310,12 +311,8 @@ export default function CountryDetailScreen({ cca3 }: { cca3: string }) {
             </>
           )}
 
-          <SectionHeader title={t("detail.comingLater")} />
-          <ComingSoonCard title={t("detail.languageLab")} note={t("detail.languageLabNote")} />
-
-          <Text style={[type.bodySmall, { color: colors.textMuted, marginTop: space.lg, textAlign: "center" }]}>
-            {t("detail.sources")}
-          </Text>
+          <SectionHeader title={t("detail.languageLab")} />
+          <LanguageLab languages={country.languages} />
         </View>
       </ScrollView>
     </View>

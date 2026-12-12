@@ -309,6 +309,17 @@ hand-written and never touched by the generator.
 
 ## Changelog
 
+### Language Lab (December 2026)
+
+- Every country page has a **Language Lab**: hello, goodbye and "how are you?"
+  in the languages spoken there (115 languages, `src/data/phrases.ts`).
+  Phrases are shown as written, with a romanized guide for non-Latin scripts;
+  there's no audio. Sign languages and the few languages without reliable
+  phrases are listed as "also spoken".
+- The source credits moved from the bottom of every country page to
+  Settings › Data sources. The religion chart keeps its Pew Research credit,
+  which its license requires next to the data.
+
 ### Profile, friends, settings and a cartoon globe (December 2026)
 
 - **Profile** has a header with your name, avatar and level (100 more XP per
