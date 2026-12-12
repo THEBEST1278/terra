@@ -3,7 +3,7 @@
  * expeditions). "Classic" follows the app's light/dark theme; the others
  * recolor the ocean, land and borders.
  */
-export type GlobeThemeId = "classic" | "parchment" | "atlas" | "nightLights" | "aurora";
+export type GlobeThemeId = "classic" | "cartoon" | "parchment" | "atlas" | "nightLights" | "aurora";
 
 export interface GlobeTheme {
   id: GlobeThemeId;
@@ -16,12 +16,39 @@ export interface GlobeTheme {
   landAlpha?: number;
   /** Borders, rim and graticule. */
   outline?: string;
+  /** Border line width and opacity (defaults: thin and subtle). */
+  borderWidth?: number;
+  borderAlpha?: number;
+  /** Raised land: a darker copy drawn just below each country, like a thick tile. */
+  extrude?: string;
+  /** A soft glow around the globe, like an atmosphere. */
+  glow?: string;
+  /** A light rim along every coast and border, under the border line. */
+  rim?: string;
+  /** Country names: dark text on a light halo, or light on dark (default: chosen from the ocean color). */
+  labelStyle?: "dark" | "light";
   /** Two colors for the picker swatch. */
   swatch: [string, string];
 }
 
 export const GLOBE_THEMES: readonly GlobeTheme[] = [
   { id: "classic", unlockAt: 0, swatch: ["#0E1B29", "#C9A24B"] },
+  {
+    // Bright, toy-like: blue sea, raised green land, a glowing atmosphere. Free from the start.
+    id: "cartoon",
+    unlockAt: 0,
+    ocean: ["#7ADBFF", "#2E9BEA", "#135FB8"],
+    land: "#B8EE8C",
+    landAlpha: 1,
+    outline: "#4A6B43",
+    borderWidth: 1.3,
+    borderAlpha: 0.85,
+    extrude: "#5E9E4C",
+    glow: "#7FD8FF",
+    rim: "#EAFFD6",
+    labelStyle: "dark",
+    swatch: ["#2E9BEA", "#B8EE8C"],
+  },
   {
     id: "parchment",
     unlockAt: 1,

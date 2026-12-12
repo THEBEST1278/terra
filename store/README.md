@@ -22,7 +22,7 @@ Everything needed for Google Play and the App Store. The listing text, screensho
 | `feature-graphic.png` | Google Play feature graphic, 1024×500. |
 | `icon-512.png` | Google Play icon, 512×512. |
 | `icon-1024.png` | App Store icon, 1024×1024 (EAS also sends it with the build). |
-| `captions.json` | Screenshot headlines. Regenerate with `npm run store:screenshots -- --lang all`. |
+| `captions.json` | Screenshot headlines (7 per language; the 6th says "Free. No ads. No in-app purchases."). Regenerate with `npm run store:screenshots -- --lang all`. |
 
 ### Which `listing.json` field goes where
 

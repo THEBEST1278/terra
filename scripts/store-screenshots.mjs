@@ -113,6 +113,12 @@ function demoData() {
     "terra:web:achievements": JSON.stringify(achievements),
     "terra:passport": JSON.stringify(stamps),
     "terra:favorites": JSON.stringify(["JPN", "PER", "NOR", "NZL", "MAR"]),
+    "terra:profile": JSON.stringify({ name: "Alex", avatar: "🦊" }),
+    "terra:friends": JSON.stringify([
+      { id: "f1", name: "Maya", avatar: "🐼", wins: 4, losses: 2, ties: 1, codes: [], lastPlayedAt: day(1).toISOString() },
+      { id: "f2", name: "Leo", avatar: "🦁", wins: 2, losses: 3, ties: 0, codes: [], lastPlayedAt: day(4).toISOString() },
+      { id: "f3", name: "Sam", avatar: "🐧", wins: 5, losses: 1, ties: 0, codes: [], lastPlayedAt: day(9).toISOString() },
+    ]),
   };
 }
 
@@ -198,6 +204,16 @@ const SCREENS = [
     },
   },
   {
+    key: "free",
+    async capture(page) {
+      // The free Cartoon globe style.
+      await page.evaluate(() => localStorage.setItem("terra:globeTheme", "cartoon"));
+      await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+      await wait(3500);
+      await page.evaluate(() => localStorage.setItem("terra:globeTheme", "classic"));
+    },
+  },
+  {
     key: "profile",
     async capture(page) {
       await page.goto(`${BASE}/profile`, { waitUntil: "networkidle" });
@@ -278,7 +294,8 @@ try {
     img { width: 260px; height: 260px; border-radius: 58px; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
     h1 { font-family: Display, serif; color: #F3ECDA; font-size: 112px; margin: 0; letter-spacing: -2px; line-height: 1; }
     p { font-family: Italic, serif; color: #C9A24B; font-size: 38px; margin: 14px 0 0; line-height: 1.2; }
-  </style></head><body><div class="wrap"><img src="data:image/png;base64,${icon}"><div><h1>Terra</h1><p>Explore the world,<br>one country at a time</p></div></div></body></html>`);
+    small { display: block; font-family: sans-serif; color: rgba(243,236,218,.75); font-size: 22px; margin-top: 22px; letter-spacing: .5px; }
+  </style></head><body><div class="wrap"><img src="data:image/png;base64,${icon}"><div><h1>Terra</h1><p>Explore the world,<br>one country at a time</p><small>Free · No ads · No in-app purchases</small></div></div></body></html>`);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: path.join(root, "store/feature-graphic.png") });
   await page.close();
