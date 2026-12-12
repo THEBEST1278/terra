@@ -2,17 +2,21 @@
 import type { StoryChunk } from "./types";
 import es00 from "./es/00.json";
 import es01 from "./es/01.json";
+import es02 from "./es/02.json";
 import fr00 from "./fr/00.json";
 import fr01 from "./fr/01.json";
+import fr02 from "./fr/02.json";
 import de00 from "./de/00.json";
 import de01 from "./de/01.json";
+import de02 from "./de/02.json";
 import pt00 from "./pt/00.json";
 import pt01 from "./pt/01.json";
+import pt02 from "./pt/02.json";
 
 /** Translated country stories, by language, merged from their chunks. */
 export const STORY_CHUNKS: Record<string, StoryChunk[]> = {
-  es: [es00, es01] as StoryChunk[],
-  fr: [fr00, fr01] as StoryChunk[],
-  de: [de00, de01] as StoryChunk[],
-  pt: [pt00, pt01] as StoryChunk[],
+  es: [es00, es01, es02] as StoryChunk[],
+  fr: [fr00, fr01, fr02] as StoryChunk[],
+  de: [de00, de01, de02] as StoryChunk[],
+  pt: [pt00, pt01, pt02] as StoryChunk[],
 };
