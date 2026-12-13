@@ -122,9 +122,9 @@ export const fr: Record<TranslationKey, string> = {
   "q.neighborPrompt": "{country} : lequel de ces pays a une frontière terrestre commune ?",
   "q.neighborExplain": "Voisins : {neighbor} et {country}.",
   "q.landmarkPrompt": "{landmark} : dans quel pays ?",
-  "q.landmarkExplain": "{landmark} : {country}.",
+  "q.landmarkExplain": "{landmark} : {country}. {note}",
   "q.foodPrompt": "{dish} : de quel pays vient ce plat ?",
-  "q.foodExplain": "{dish} : {country}.",
+  "q.foodExplain": "{dish} : {country}. {note}",
 
   // ---- World subregions -----------------------------------------------------------
   "subregion.Eastern Africa": "Afrique de l'Est",
@@ -420,7 +420,7 @@ export const fr: Record<TranslationKey, string> = {
   // ---- Settings ----------------------------------------------------------------
   "settings.language": "Langue",
   "settings.languageSystem": "Langue du téléphone",
-  "settings.storiesInEnglish": "Les récits sur les pays, les anecdotes, les langues et les monnaies sont en anglais pour l'instant.",
+  "settings.storiesInEnglish": "Les noms des langues et des monnaies sont en anglais pour l'instant.",
   "settings.reminders": "Rappel quotidien",
   "settings.remindersOff": "Non",
   "settings.remindersHint": "Un petit rappel pour garder ta série. Il saute les jours où tu as déjà joué.",

@@ -197,11 +197,13 @@ How it works on a static host:
   5-day streak alive"). Tapping one opens the Learn tab. Nothing leaves the
   device.
 - **Languages**: English, Spanish, French, German and Portuguese, following
-  the phone's language or picked in Profile. All UI text, quiz questions,
+  the phone's language or picked in Settings. All UI text, quiz questions,
   country, region and continent names, achievements, expeditions and numbers
   (decimal commas, "1,5 Mrd.") are translated; search matches country names
-  in the chosen language as well as English. Hand-written country stories,
-  fun facts and language/currency names are still English (the app says so).
+  in the chosen language as well as English. The hand-written country
+  stories (history, culture, nature, food, landmarks and fun facts) are
+  translated too, for all 194 countries. Only language and currency names
+  are still English (the app says so).
 - **Accessibility**: screen-reader labels throughout, text that follows the
   phone's text-size setting (dense badges and pills cap their scaling so
   nothing overflows), and **reduced motion**: with the system setting on,
@@ -260,6 +262,14 @@ with its reason. Examples: Bulgaria's switch to the euro, Zimbabwe's ZiG,
 Cuba's abolished convertible peso, and Sri Lanka wrongly listed as sharing a
 land border with India. Neighbor lists only reference countries that exist in
 the app (no Western Sahara, Gibraltar or placeholder codes).
+
+Translated country stories live in `src/data/stories/<lang>/NN.json`, twelve
+countries per file, in the same order as the English. Anything missing falls
+back to English, item by item. After adding or renaming a file, run
+`node scripts/stories-index.mjs` to regenerate `src/data/stories/index.ts`.
+`src/data/__tests__/stories.test.ts` checks that every country is covered,
+that each item lines up with the English one, and that no year or other
+3+ digit number was lost or added in translation.
 `src/data/countryContent.ts` (history, culture, nature, food, landmarks) is
 hand-written and never touched by the generator.
 
@@ -282,17 +292,17 @@ hand-written and never touched by the generator.
    a GPU-rendered globe, FSRS scheduling, Find it, a shareable Daily, SVG
    flags, five languages, reminders, friend challenges, dynamic type and
    reduced motion, Travel Route, Mystery Country, passport stamps, globe
-   styles and a hosted web version are done. Next: an Android build, a
-   home-screen widget (needs a development build), translated country
-   stories, then sync, an AI tutor, and a textured 3D globe.
+   styles, a hosted web version and translated country stories are done.
+   Next: an Android build, a home-screen widget (needs a development build),
+   then sync, an AI tutor, and a textured 3D globe.
 
 ## Known gaps
 
 - **No home-screen widget yet.** `expo-widgets` supports one on iOS and
   Android, but it needs a development build (it can't run in Expo Go) and,
   for iOS, an Apple developer account to sign the widget extension.
-- **Country stories are English-only.** History, culture, food, landmarks,
-  fun facts and language/currency names haven't been translated yet.
+- **Language and currency names are English-only** ("Japanese",
+  "Japanese yen"), even in the other four languages.
 - **Challenges compare two scores**, not a leaderboard: there's no server.
 - **Reminders are native-only**: browsers get no notifications.
 - **No Map Puzzle mode yet** (dragging shapes into place).
@@ -308,6 +318,17 @@ hand-written and never touched by the generator.
   compressed) the first time the globe is shown. Native apps don't.
 
 ## Changelog
+
+### Country stories in five languages (December 2026)
+
+- History, culture, nature, food, landmarks and fun facts for all 194
+  countries are now in Spanish, French, German and Portuguese, not just
+  English. Country pages, the Did you know? card and the explanations after
+  landmark and food quiz answers all use them.
+- Landmarks use their usual local names (Torre Eiffel, Schloss Neuschwanstein);
+  dishes keep their own names with a translated description.
+- A test checks every translation against the English: same number of
+  history entries, dishes and landmarks, and every year and figure kept.
 
 ### Language Lab (December 2026)
 

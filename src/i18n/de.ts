@@ -118,9 +118,9 @@ export const de: Record<TranslationKey, string> = {
   "q.neighborPrompt": "Welches dieser Länder grenzt an {country}?",
   "q.neighborExplain": "{neighbor} grenzt an {country}.",
   "q.landmarkPrompt": "In welchem Land liegt {landmark}?",
-  "q.landmarkExplain": "{landmark} liegt in {country}.",
+  "q.landmarkExplain": "{landmark} liegt in {country}. {note}",
   "q.foodPrompt": "Aus welchem Land kommt das Gericht {dish}?",
-  "q.foodExplain": "{dish} kommt aus {country}.",
+  "q.foodExplain": "{dish} kommt aus {country}. {note}",
 
   // ---- World subregions -----------------------------------------------------------
   "subregion.Eastern Africa": "Ostafrika",
@@ -416,7 +416,7 @@ export const de: Record<TranslationKey, string> = {
   // ---- Settings ----------------------------------------------------------------
   "settings.language": "Sprache",
   "settings.languageSystem": "Telefonsprache",
-  "settings.storiesInEnglish": "Länderporträts, Fun Facts, Sprachen und Währungen sind vorerst auf Englisch.",
+  "settings.storiesInEnglish": "Sprach- und Währungsnamen sind vorerst auf Englisch.",
   "settings.reminders": "Tägliche Erinnerung",
   "settings.remindersOff": "Aus",
   "settings.remindersHint": "Ein Stups, damit deine Serie hält. Tage, an denen du schon gespielt hast, werden übersprungen.",
