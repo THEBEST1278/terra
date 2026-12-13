@@ -71,8 +71,8 @@ import pt16 from "./pt/16.json";
 
 /** Translated country stories, by language, merged from their chunks. */
 export const STORY_CHUNKS: Record<string, StoryChunk[]> = {
-  es: [es00, es01, es02, es03, es04, es05, es06, es07, es08, es09, es10, es11, es12, es13, es14, es15, es16] as StoryChunk[],
-  fr: [fr00, fr01, fr02, fr03, fr04, fr05, fr06, fr07, fr08, fr09, fr10, fr11, fr12, fr13, fr14, fr15, fr16] as StoryChunk[],
-  de: [de00, de01, de02, de03, de04, de05, de06, de07, de08, de09, de10, de11, de12, de13, de14, de15, de16] as StoryChunk[],
-  pt: [pt00, pt01, pt02, pt03, pt04, pt05, pt06, pt07, pt08, pt09, pt10, pt11, pt12, pt13, pt14, pt15, pt16] as StoryChunk[],
+  es: [es00, es01, es02, es03, es04, es05, es06, es07, es08, es09, es10, es11, es12, es13, es14, es15, es16] as unknown as StoryChunk[],
+  fr: [fr00, fr01, fr02, fr03, fr04, fr05, fr06, fr07, fr08, fr09, fr10, fr11, fr12, fr13, fr14, fr15, fr16] as unknown as StoryChunk[],
+  de: [de00, de01, de02, de03, de04, de05, de06, de07, de08, de09, de10, de11, de12, de13, de14, de15, de16] as unknown as StoryChunk[],
+  pt: [pt00, pt01, pt02, pt03, pt04, pt05, pt06, pt07, pt08, pt09, pt10, pt11, pt12, pt13, pt14, pt15, pt16] as unknown as StoryChunk[],
 };

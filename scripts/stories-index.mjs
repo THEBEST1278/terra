@@ -25,7 +25,7 @@ for (const lang of langs) {
 }
 lines.push("", "/** Translated country stories, by language, merged from their chunks. */");
 lines.push("export const STORY_CHUNKS: Record<string, StoryChunk[]> = {");
-for (const lang of langs) lines.push(`  ${lang}: [${byLang[lang].join(", ")}] as StoryChunk[],`);
+for (const lang of langs) lines.push(`  ${lang}: [${byLang[lang].join(", ")}] as unknown as StoryChunk[],`);
 lines.push("};", "");
 fs.writeFileSync(path.join(dir, "index.ts"), lines.join("\n"));
 console.log(Object.entries(byLang).map(([l, f]) => `${l}: ${f.length}`).join(", "));
