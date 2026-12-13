@@ -16,6 +16,7 @@ import es12 from "./es/12.json";
 import es13 from "./es/13.json";
 import es14 from "./es/14.json";
 import es15 from "./es/15.json";
+import es16 from "./es/16.json";
 import fr00 from "./fr/00.json";
 import fr01 from "./fr/01.json";
 import fr02 from "./fr/02.json";
@@ -32,6 +33,7 @@ import fr12 from "./fr/12.json";
 import fr13 from "./fr/13.json";
 import fr14 from "./fr/14.json";
 import fr15 from "./fr/15.json";
+import fr16 from "./fr/16.json";
 import de00 from "./de/00.json";
 import de01 from "./de/01.json";
 import de02 from "./de/02.json";
@@ -48,6 +50,7 @@ import de12 from "./de/12.json";
 import de13 from "./de/13.json";
 import de14 from "./de/14.json";
 import de15 from "./de/15.json";
+import de16 from "./de/16.json";
 import pt00 from "./pt/00.json";
 import pt01 from "./pt/01.json";
 import pt02 from "./pt/02.json";
@@ -64,11 +67,12 @@ import pt12 from "./pt/12.json";
 import pt13 from "./pt/13.json";
 import pt14 from "./pt/14.json";
 import pt15 from "./pt/15.json";
+import pt16 from "./pt/16.json";
 
 /** Translated country stories, by language, merged from their chunks. */
 export const STORY_CHUNKS: Record<string, StoryChunk[]> = {
-  es: [es00, es01, es02, es03, es04, es05, es06, es07, es08, es09, es10, es11, es12, es13, es14, es15] as StoryChunk[],
-  fr: [fr00, fr01, fr02, fr03, fr04, fr05, fr06, fr07, fr08, fr09, fr10, fr11, fr12, fr13, fr14, fr15] as StoryChunk[],
-  de: [de00, de01, de02, de03, de04, de05, de06, de07, de08, de09, de10, de11, de12, de13, de14, de15] as StoryChunk[],
-  pt: [pt00, pt01, pt02, pt03, pt04, pt05, pt06, pt07, pt08, pt09, pt10, pt11, pt12, pt13, pt14, pt15] as StoryChunk[],
+  es: [es00, es01, es02, es03, es04, es05, es06, es07, es08, es09, es10, es11, es12, es13, es14, es15, es16] as StoryChunk[],
+  fr: [fr00, fr01, fr02, fr03, fr04, fr05, fr06, fr07, fr08, fr09, fr10, fr11, fr12, fr13, fr14, fr15, fr16] as StoryChunk[],
+  de: [de00, de01, de02, de03, de04, de05, de06, de07, de08, de09, de10, de11, de12, de13, de14, de15, de16] as StoryChunk[],
+  pt: [pt00, pt01, pt02, pt03, pt04, pt05, pt06, pt07, pt08, pt09, pt10, pt11, pt12, pt13, pt14, pt15, pt16] as StoryChunk[],
 };
