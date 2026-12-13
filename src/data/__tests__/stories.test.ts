@@ -5,7 +5,7 @@ import type { Story } from "../stories/types";
 
 const byId = new Map(COUNTRIES.map((c) => [c.id, c]));
 /** Years and other numbers of 3+ digits, ignoring thousands separators ("1,600" = "1.600" = "1 600"). */
-const bigNumbers = (s: string) => (s.replace(/(\d)[,.\s  ](?=\d{3}\b)/g, "$1").match(/\d{3,}/g) ?? []).sort();
+const bigNumbers = (s: string) => (s.replace(/(\d)[,.\s  ](?=\d{3}(?!\d))/g, "$1").match(/\d{3,}/g) ?? []).sort();
 
 describe.each(Object.keys(STORY_CHUNKS))("%s country stories", (lang) => {
   const stories: Record<string, Story> = Object.assign({}, ...STORY_CHUNKS[lang]);
