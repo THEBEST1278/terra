@@ -34,6 +34,7 @@ for the web build (the `postinstall` script); it's git-ignored.
 | `npm run check` | Typecheck + tests, the same gate CI runs |
 | `npm run data` | Regenerate `src/data/countries.ts` and `worldBorders.json` (see *Data*) |
 | `npm run flags` | Regenerate `src/data/flags.ts` (the bundled SVG flags) |
+| `npm run regional-flags` | Regenerate `src/data/regionalFlagImages.ts` after changing `assets/regional-flags` |
 
 CI (`.github/workflows/ci.yml`) runs the typecheck, the tests and a web
 export on every push to `main` and on every pull request.
@@ -96,9 +97,9 @@ How it works on a static host:
   São Tomé and Príncipe) and ranked by how well the name matches.
 
 ### Learn
-- **8 quiz categories**, all generated from the data above, so there's no
+- **7 quiz categories**, all generated from the data above, so there's no
   separate quiz content to maintain: Flags and Capitals (194 countries),
-  Currencies (194), Landmarks (194), Food (190), Shapes and **Find it** (165,
+  Currencies (194), Landmarks (194), Shapes and **Find it** (165,
   the countries with a usable outline at this map scale) and Neighbors (155;
   island nations have no land neighbors).
 - **Find it on the globe**: no multiple choice. You rotate the globe and
@@ -114,12 +115,21 @@ How it works on a static host:
   **Endless**: countries keep coming (due reviews first) while it tracks how
   many you've found, your streak, and your best streak ever.
 - **Fair questions.** Exactly one choice is ever right: distractors never
-  repeat, never include a currency the country *also* uses, a dish or
-  landmark it shares with a neighbor, or a flag that looks identical at emoji
-  size (Chad and Romania, Indonesia and Monaco, and so on). Generic entries
-  like "Rice" or "Fresh seafood" are never used as prompts. Two of the three
+  repeat, never include a currency the country *also* uses, a landmark it
+  shares with a neighbor, or a flag that looks identical at emoji size (Chad
+  and Romania, Indonesia and Monaco, and so on). Two of the three
   wrong answers come from the same region, so you can't solve questions by
   elimination.
+- **Regional Flags** (`src/data/regionalFlags.ts`, `src/quiz/regionalFlags.ts`):
+  181 flags below the country level, such as Texas, Bavaria, Quebec, Entre Ríos,
+  Gibraltar and Guam. Play all of them or one pack: US states (49), Canadian
+  provinces and territories (13), Australian states and territories (8),
+  German states (16), Spanish regions (19), Brazilian states (27) or
+  territories and dependencies (45). England, Scotland, Wales and Entre Ríos
+  appear in "All". Rounds are 10 flags with four choices, and the wrong
+  choices come from the same pack (Texas against other US states). A study
+  grid shows every flag in a pack, and the results list the ones you missed.
+  It's a standalone game: it doesn't affect country mastery or reviews.
 - **Spaced repetition with FSRS-6** (`src/quiz/fsrs.ts`, `srs.ts`): the
   modern memory model behind Anki's scheduler. Each (country, category) pair
   tracks *stability* (how long the memory lasts) and *difficulty*, and comes
@@ -180,7 +190,7 @@ How it works on a static host:
   or a mixed review.
 
 ### Progress
-- **46 achievements**, each with a real, computable condition
+- **45 achievements**, each with a real, computable condition
   (`src/gamification/achievements.ts`). Tap a badge to see how to earn it.
 - **10 expeditions**: curated journeys like Silk Road, Island Nations and
   Countries of the Equator, each with a fact-checked country list (enforced
@@ -279,6 +289,7 @@ hand-written and never touched by the generator.
 - **Border geometry**: Natural Earth via [`world-atlas`](https://github.com/topojson/world-atlas) (public domain), simplified to 1:110m. 165 of the 194 countries have outlines at this scale; the 29 smallest (Vatican City, Monaco, Tuvalu and others) appear as markers.
 - **Population**: World Bank, *Population, total* (SP.POP.TOTL), via [`datasets/population`](https://github.com/datasets/population) (ODC-PDDL), 2025 figures; Vatican City uses the Holy See's 2024 estimate, since the World Bank doesn't cover it.
 - **Flags**: [`country-flag-icons`](https://gitlab.com/catamphetamine/country-flag-icons) (MIT), bundled as SVG.
+- **Regional flags**: state, province and region flags from Wikimedia Commons via [`fonttools/region-flags`](https://github.com/fonttools/region-flags) and [`redoper1/flags`](https://github.com/redoper1/flags) (public domain); territory flags from `country-flag-icons` (MIT); Entre Ríos drawn for Terra. Bundled as 360 px WebP; details in `assets/regional-flags/SOURCES.md`.
 - **Country names in other languages**: the translations shipped with `world-countries` (ODbL).
 - **Religious composition**: Pew Research Center, *The Future of World Religions* (2020 estimates), via [`datasets/world-religion-projections`](https://github.com/datasets/world-religion-projections). **CC BY 4.0: attribution is required** wherever this data ships; the app shows it under every religion chart.
 
@@ -319,12 +330,26 @@ hand-written and never touched by the generator.
 
 ## Changelog
 
+### Regional Flags, and no more food quiz (December 2026)
+
+- New **Regional Flags** mode: 181 state, province, region and territory
+  flags (Texas, Bavaria, Entre Ríos, Gibraltar, Guam and more) in seven packs,
+  with a study grid and a list of the flags you missed. Names are translated
+  into all five languages.
+- The food quiz is gone. Dishes are still on every country page, but there
+  are no food questions in any mode (quizzes, Daily, Speed Round), and the
+  World Foodie achievement went with them. Old food progress is ignored, so
+  mastery is now out of seven categories.
+- Not included yet: Minnesota and Utah (their 2024 flags aren't in the
+  sources), Northern Ireland (no official flag), and other Argentine
+  provinces and Mexican states.
+
 ### Country stories in five languages (December 2026)
 
 - History, culture, nature, food, landmarks and fun facts for all 194
   countries are now in Spanish, French, German and Portuguese, not just
   English. Country pages, the Did you know? card and the explanations after
-  landmark and food quiz answers all use them.
+  landmark quiz answers all use them.
 - Landmarks use their usual local names (Torre Eiffel, Schloss Neuschwanstein);
   dishes keep their own names with a translated description.
 - A test checks every translation against the English: same number of

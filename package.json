@@ -14,6 +14,7 @@
     "data": "node scripts/prepare-data.mjs",
     "postinstall": "setup-skia-web public",
     "flags": "node scripts/prepare-flags.mjs",
+    "regional-flags": "node scripts/regional-flags-index.mjs",
     "build:android:test": "eas build --platform android --profile preview",
     "build:android": "eas build --platform android --profile production",
     "build:ios": "eas build --platform ios --profile production",

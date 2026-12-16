@@ -348,6 +348,39 @@ export default function LearnScreen() {
                 </View>
               </Pressable>
             ))}
+            {/* States, provinces and territories: a standalone flag game, not part of country mastery. */}
+            <Pressable onPress={() => router.push("/regional-flags")} accessibilityRole="button" accessibilityLabel={`${t("learn.regionalFlags")}: ${t("learn.regionalFlagsBody")}`}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  backgroundColor: colors.surfaceRaised,
+                  borderRadius: radius.md,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  padding: space.md,
+                }}
+              >
+                <View
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 20,
+                    backgroundColor: colors.background,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginRight: space.md,
+                  }}
+                >
+                  <Ionicons name="albums-outline" size={19} color={colors.accent} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[type.body, { color: colors.textPrimary }]}>{t("learn.regionalFlags")}</Text>
+                  <Text style={[type.bodySmall, { color: colors.textMuted, marginTop: 2 }]}>{t("learn.regionalFlagsBody")}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+              </View>
+            </Pressable>
           </View>
 
           <Text style={[type.bodySmall, { color: colors.textMuted, marginTop: space.lg, textAlign: "center" }]}>
