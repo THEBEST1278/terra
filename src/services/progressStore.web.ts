@@ -1,5 +1,5 @@
 import { jsonTable } from "./webStorage";
-import type { ProgressRecord, QuizCategory } from "../quiz/types";
+import { isQuizCategory, type ProgressRecord, type QuizCategory } from "../quiz/types";
 
 // Web counterpart of progressStore.ts (same API, localStorage-backed).
 const table = jsonTable<ProgressRecord>("terra:web:progress");
@@ -7,7 +7,7 @@ const same = (r: ProgressRecord, countryId: string, category: string) => r.count
 
 export const progressStore = {
   async getAll(): Promise<ProgressRecord[]> {
-    return table.read();
+    return table.read().filter((r) => isQuizCategory(r.category));
   },
 
   async get(countryId: string, category: QuizCategory): Promise<ProgressRecord | null> {

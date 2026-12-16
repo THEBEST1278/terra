@@ -56,6 +56,7 @@ function Nav() {
         <Stack.Screen name="challenge/enter" options={{ animation: "slide_from_bottom" }} />
         <Stack.Screen name="speed-round" options={{ animation: "slide_from_bottom", gestureEnabled: false }} />
         <Stack.Screen name="travel-route" options={{ animation: "slide_from_bottom", gestureEnabled: false }} />
+        <Stack.Screen name="regional-flags" options={{ animation: "slide_from_bottom" }} />
         <Stack.Screen name="mystery/[mode]" options={{ animation: "slide_from_bottom", gestureEnabled: false }} />
       </Stack>
     </>

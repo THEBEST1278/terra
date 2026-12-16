@@ -1,5 +1,5 @@
 import { openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
-import type { ProgressRecord, QuizCategory } from "../quiz/types";
+import { isQuizCategory, type ProgressRecord, type QuizCategory } from "../quiz/types";
 
 // Native SRS progress (SQLite, one row per country+category). The web build
 // uses progressStore.web.ts.
@@ -47,7 +47,8 @@ function getDb(): Promise<SQLiteDatabase> {
 export const progressStore = {
   async getAll(): Promise<ProgressRecord[]> {
     const db = await getDb();
-    return db.getAllAsync<ProgressRecord>("SELECT * FROM progress");
+    const rows = await db.getAllAsync<ProgressRecord>("SELECT * FROM progress");
+    return rows.filter((r) => isQuizCategory(r.category));
   },
 
   async get(countryId: string, category: QuizCategory): Promise<ProgressRecord | null> {
