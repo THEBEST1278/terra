@@ -160,12 +160,12 @@ How it works on a static host:
   the Learn tab, or open the link.
 - **Travel Route**: get from one country to another by crossing land
   borders, in as few moves as you can. Par is the shortest possible route
-  (breadth-first search over the border graph). Pick a trip:
-  - **Short trips**: 5 routes, 3–6 borders each.
-  - **Long hauls**: 5 routes, 7–11 borders.
-  - **Epic journeys**: 3 routes, 12–16 borders, across continents.
-  - **Plan your own**: pick any start and destination, e.g. Laos to Zimbabwe
-    (12 borders). The longest land trip on Earth is Lesotho to Timor-Leste, at 18.
+  (breadth-first search over the border graph). There's nothing to set up:
+  each round is **5 routes at random distances**, anywhere from 2 to 14
+  borders, all different, with shorter trips likelier than long treks
+  (`PAR_WEIGHTS` in `src/quiz/travelRoute.ts`). No country starts or ends two
+  routes in a round. (The longest land trip on Earth is Lesotho to
+  Timor-Leste, at 18.)
 
   Move by tapping a neighbor on the globe or a chip below it. The globe shows
   your trail, the destination, where you can go next and country names, and
@@ -333,6 +333,9 @@ hand-written and never touched by the generator.
 
 ### Regional Flags, and no more food quiz (December 2026)
 
+- Travel Route has no options any more: every round is 5 routes at random
+  distances (2 to 14 borders). The trip-length picker and "Plan your own
+  trip" are gone.
 - New app icon: the Cartoon globe as a brass desk globe, tilted on its axis,
   with a pin on the map. Drawn from real coastlines by
   `scripts/make-icons.mjs`, which writes every size (app, Android adaptive,

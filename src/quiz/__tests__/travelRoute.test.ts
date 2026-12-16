@@ -1,16 +1,15 @@
 import {
   BORDER_GRAPH,
   buildRouteRound,
-  customRoute,
-  TRIP_LENGTHS,
-  TRIP_PARS,
+  PAR_WEIGHTS,
+  randomPars,
+  ROUTES_PER_ROUND,
   distancesFrom,
   giveUp,
   move,
   movesMade,
   neighborsOf,
   pickRoute,
-  ROUND_PARS,
   routeHint,
   shortestPath,
   startRoute,
@@ -60,29 +59,43 @@ describe("picking routes", () => {
     }
   });
 
-  it("builds a round of rising par without reusing countries", () => {
-    const round = buildRouteRound(seededRng(7));
-    expect(round.map((r) => r.par)).toEqual([...ROUND_PARS]);
-    const ends = round.flatMap((r) => [r.start, r.target]);
-    expect(new Set(ends).size).toBe(ends.length);
+  it("builds a round of five routes at random distances without reusing countries", () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const round = buildRouteRound(seededRng(seed));
+      expect(round).toHaveLength(ROUTES_PER_ROUND);
+      const pars = round.map((r) => r.par);
+      expect(new Set(pars).size).toBe(pars.length); // five different distances
+      for (const r of round) {
+        expect(PAR_WEIGHTS.has(r.par)).toBe(true);
+        expect(shortestPath(r.start, r.target)!.length - 1).toBe(r.par);
+      }
+      const ends = round.flatMap((r) => [r.start, r.target]);
+      expect(new Set(ends).size).toBe(ends.length);
+    }
   });
 });
 
-describe("longer trips", () => {
-  it("builds long and epic rounds with the promised pars", () => {
-    for (const length of TRIP_LENGTHS) {
-      const round = buildRouteRound(seededRng(11), length);
-      expect(round.map((r) => r.par)).toEqual([...TRIP_PARS[length]]);
-      for (const r of round) expect(shortestPath(r.start, r.target)!.length - 1).toBe(r.par);
-    }
-    expect(Math.max(...TRIP_PARS.epic)).toBeGreaterThanOrEqual(16);
+describe("random distances", () => {
+  it("spans short hops to long treks, favouring shorter ones", () => {
+    const counts = new Map<number, number>();
+    const rng = seededRng(3);
+    for (let i = 0; i < 2000; i++) for (const p of randomPars(5, rng)) counts.set(p, (counts.get(p) ?? 0) + 1);
+    expect(Math.min(...counts.keys())).toBe(2);
+    expect(Math.max(...counts.keys())).toBe(14);
+    const short = [2, 3, 4, 5, 6].reduce((a, p) => a + (counts.get(p) ?? 0), 0);
+    const long = [11, 12, 13, 14].reduce((a, p) => a + (counts.get(p) ?? 0), 0);
+    expect(short).toBeGreaterThan(long * 2);
   });
 
-  it("plans your own trip, like Laos to Zimbabwe", () => {
-    expect(customRoute("LAO", "ZWE")).toEqual({ start: "LAO", target: "ZWE", par: 12 });
-    expect(customRoute("LSO", "TLS")?.par).toBe(18); // the longest land trip on Earth
-    expect(customRoute("ESP", "JPN")).toBeNull(); // Japan is an island
-    expect(customRoute("FRA", "FRA")).toBeNull();
+  it("varies from round to round", () => {
+    const rounds = new Set([1, 2, 3, 4, 5].map((seed) => randomPars(5, seededRng(seed)).join(",")));
+    expect(rounds.size).toBeGreaterThan(1);
+  });
+
+  it("knows the long land routes", () => {
+    expect(shortestPath("LAO", "ZWE")!.length - 1).toBe(12);
+    expect(shortestPath("LSO", "TLS")!.length - 1).toBe(18); // the longest land trip on Earth
+    expect(shortestPath("ESP", "JPN")).toBeNull(); // Japan is an island
   });
 
   it("lets longer trips take proportionally longer detours", () => {
