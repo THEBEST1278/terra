@@ -145,9 +145,8 @@ export default function QuizSessionScreen({ filter, focusCountryId, expeditionId
   const pointsPossible = scored.length * LOCATE_MAX_POINTS;
   const progress = total ? (index + (answered ? 1 : 0)) / total : 0;
 
-  return (
-    <GradientBackground>
-      <SafeAreaView style={{ flex: 1 }}>
+  const headerBar = (
+    <>
         <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: space.lg, paddingTop: space.sm }}>
           <Pressable onPress={goBack} hitSlop={12} accessibilityRole="button" accessibilityLabel={t("quiz.closeA11y")}>
             <Ionicons name="close" size={26} color={colors.textPrimary} />
@@ -175,6 +174,24 @@ export default function QuizSessionScreen({ filter, focusCountryId, expeditionId
           </View>
         )}
 
+    </>
+  );
+  const nextButton = currentQuestion && answered && (
+    <View style={{ paddingHorizontal: space.lg }}>
+      <PrimaryButton label={index + 1 >= total ? t("quiz.seeResults") : t("common.next")} onPress={next} />
+    </View>
+  );
+
+  // Find it: the globe is the whole screen, with the header and cards floating over it.
+  if (currentQuestion && currentQuestion.promptVisual === "globe") {
+    return <LocateCard question={currentQuestion} answered={answered} onSelect={submitAnswer} header={headerBar} footer={nextButton} />;
+  }
+
+  return (
+    <GradientBackground>
+      <SafeAreaView style={{ flex: 1 }}>
+        {headerBar}
+
         {loading && (
           <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
             <Text style={[type.body, { color: colors.textMuted }]}>{t("quiz.building")}</Text>
@@ -197,17 +214,11 @@ export default function QuizSessionScreen({ filter, focusCountryId, expeditionId
           </CenteredMessage>
         )}
 
-        {currentQuestion &&
-          (currentQuestion.promptVisual === "globe" ? (
-            // No ScrollView here: a vertical drag must rotate the globe, not scroll the page.
-            <View style={{ flex: 1, paddingTop: space.md }}>
-              <LocateCard question={currentQuestion} answered={answered} onSelect={submitAnswer} />
-            </View>
-          ) : (
-            <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }}>
-              <QuestionCard question={currentQuestion} answered={answered} onSelect={submitAnswer} />
-            </ScrollView>
-          ))}
+        {currentQuestion && (
+          <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }}>
+            <QuestionCard question={currentQuestion} answered={answered} onSelect={submitAnswer} />
+          </ScrollView>
+        )}
 
         {isComplete && (
           <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: "center", justifyContent: "center", padding: space.xl }}>
@@ -245,11 +256,7 @@ export default function QuizSessionScreen({ filter, focusCountryId, expeditionId
           </ScrollView>
         )}
 
-        {currentQuestion && answered && (
-          <View style={{ paddingHorizontal: space.lg, paddingBottom: space.md }}>
-            <PrimaryButton label={index + 1 >= total ? t("quiz.seeResults") : t("common.next")} onPress={next} />
-          </View>
-        )}
+        {nextButton && <View style={{ paddingBottom: space.md }}>{nextButton}</View>}
       </SafeAreaView>
     </GradientBackground>
   );

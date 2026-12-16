@@ -4,6 +4,7 @@ import { COUNTRIES } from "../../data/countries";
 import { useTheme } from "../../theme/ThemeProvider";
 import { formatCompactNumber } from "../../utils/geo";
 import type { GlobeLayer } from "./globeTypes";
+import { useStageChrome } from "./GlobeStage";
 import { DENSE_TEXT_MAX_SCALE } from "../../theme/tokens";
 import { useT } from "../../i18n/useT";
 
@@ -46,13 +47,14 @@ function legendFor(layer: Exclude<GlobeLayer, "political">, t: ReturnType<typeof
 export function MapLegend({ layer }: { layer: GlobeLayer }) {
   const { colors, type, space } = useTheme();
   const t = useT();
+  const chrome = useStageChrome();
   if (layer === "political") return null;
   const legend = legendFor(layer, t);
   return (
     <View
       accessible
       accessibilityLabel={`${legend.title}. ${legend.swatches.filter(Boolean).join(", ")}. ${legend.caption}`}
-      style={{ paddingHorizontal: space.lg, marginBottom: space.xs }}
+      style={[chrome, { marginHorizontal: space.lg, marginBottom: space.xs, paddingHorizontal: space.md, paddingVertical: 6, borderRadius: 12 }]}
     >
       <Text style={[type.bodySmall, { color: colors.textSecondary, textAlign: "center" }]}>{legend.title}</Text>
       <View style={{ flexDirection: "row", justifyContent: "center", flexWrap: "wrap", columnGap: space.md, rowGap: 2, marginTop: 4 }}>

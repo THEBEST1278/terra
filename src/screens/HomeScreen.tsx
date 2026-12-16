@@ -3,12 +3,11 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { FadeOut } from "react-native-reanimated";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Globe, type GlobeLayer } from "../components/globe/Globe";
+import type { GlobeLayer } from "../components/globe/Globe";
+import { GlobeStage, useStageChrome } from "../components/globe/GlobeStage";
 import { MapLegend } from "../components/globe/MapLegend";
 import { Flag } from "../components/ui/Flag";
 import { CountrySearchSheet } from "../components/search/CountrySearchSheet";
-import { GradientBackground } from "../components/ui/Primitives";
 import { useTheme } from "../theme/ThemeProvider";
 import { useAppStore } from "../store/useAppStore";
 import { COUNTRIES } from "../data/countries";
@@ -36,7 +35,7 @@ export default function HomeScreen() {
   const [masteryByCca3, setMasteryByCca3] = useState<Map<string, number>>(new Map());
   const recents = useAppStore((s) => s.recents);
 
-  const [area, setArea] = useState({ width: 0, height: 0 });
+  const chrome = useStageChrome();
 
   useEffect(() => {
     const timer = setTimeout(() => setShowHint(false), 4500);
@@ -75,8 +74,12 @@ export default function HomeScreen() {
   const recentCountries = recents.map((id) => COUNTRY_BY_ID.get(id)).filter((c): c is Country => Boolean(c));
 
   return (
-    <GradientBackground>
-      <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right"]}>
+    <>
+      <GlobeStage
+        edges={["top"]}
+        globe={{ layer, masteryByCca3, onSelectCountry: goToCountry }}
+        top={
+          <>
         <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: space.lg, paddingTop: space.sm }}>
           <View style={{ flex: 1 }}>
             <Text accessibilityRole="header" style={[type.hero, { color: colors.textPrimary, fontSize: 30 }]}>
@@ -93,9 +96,7 @@ export default function HomeScreen() {
               width: 44,
               height: 44,
               borderRadius: 22,
-              backgroundColor: colors.surfaceRaised,
-              borderWidth: 1,
-              borderColor: colors.border,
+              ...chrome,
               alignItems: "center",
               justifyContent: "center",
             }}
@@ -124,7 +125,7 @@ export default function HomeScreen() {
                   paddingVertical: 6,
                   paddingHorizontal: 12,
                   borderRadius: 999,
-                  backgroundColor: active ? colors.accent : "transparent",
+                  backgroundColor: active ? colors.accent : chrome.backgroundColor,
                   borderWidth: 1,
                   borderColor: active ? colors.accent : colors.border,
                 }}
@@ -135,35 +136,23 @@ export default function HomeScreen() {
           })}
         </ScrollView>
 
-        <MapLegend layer={layer} />
-
-        {/* The globe gets every pixel between the controls and the recents row, edge to edge, so zooming in fills the view. */}
-        <View style={{ flex: 1 }} onLayout={(e) => setArea({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
-          {area.height > 0 && (
-            <Globe
-              size={Math.min(area.width - 32, area.height - 16, 460)}
-              width={area.width}
-              height={area.height}
-              layer={layer}
-              masteryByCca3={masteryByCca3}
-              onSelectCountry={goToCountry}
-            />
-          )}
-
+            <MapLegend layer={layer} />
+          </>
+        }
+        bottom={
+          <View pointerEvents="box-none" style={{ paddingBottom: space.md }}>
           {showHint && (
             <Animated.View
               exiting={FadeOut.duration(400)}
               pointerEvents="none"
-              style={{ position: "absolute", bottom: space.sm, left: 0, right: 0, alignItems: "center" }}
+              style={{ alignItems: "center", marginBottom: space.sm }}
             >
-              <Text style={[type.bodySmall, { color: colors.textMuted }]}>{t("home.hint")}</Text>
+              <Text style={[type.bodySmall, chrome, { color: colors.textMuted, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 12, overflow: "hidden" }]}>{t("home.hint")}</Text>
             </Animated.View>
           )}
-        </View>
-
         {recentCountries.length > 0 && (
-          <View style={{ paddingHorizontal: space.lg, paddingBottom: space.md }}>
-            <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.section, { color: colors.textMuted, marginBottom: space.sm }]}>{t("home.recents").toUpperCase()}</Text>
+          <View pointerEvents="box-none" style={{ paddingHorizontal: space.lg }}>
+            <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.section, { color: colors.textMuted, marginBottom: space.sm, textShadowColor: "rgba(0,0,0,0.6)", textShadowRadius: 4 }]}>{t("home.recents").toUpperCase()}</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
               {recentCountries.slice(0, 6).map((c) => (
                 <Pressable
@@ -189,9 +178,11 @@ export default function HomeScreen() {
             </View>
           </View>
         )}
-      </SafeAreaView>
+          </View>
+        }
+      />
 
       <CountrySearchSheet visible={searchOpen} onClose={() => setSearchOpen(false)} onSelect={goToCountry} />
-    </GradientBackground>
+    </>
   );
 }

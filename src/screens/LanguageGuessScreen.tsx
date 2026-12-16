@@ -3,7 +3,8 @@ import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-na
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { GradientBackground, PrimaryButton } from "../components/ui/Primitives";
-import { Globe, type GlobeGuess, type GlobeHighlight, type GlobeHit } from "../components/globe/Globe";
+import type { GlobeGuess, GlobeHighlight, GlobeHit } from "../components/globe/Globe";
+import { GlobeStage, StageCard, useStageChrome } from "../components/globe/GlobeStage";
 import { Flag } from "../components/ui/Flag";
 import { useTheme } from "../theme/ThemeProvider";
 import { DENSE_TEXT_MAX_SCALE, fontFamily } from "../theme/tokens";
@@ -14,12 +15,11 @@ import { COUNTRIES } from "../data/countries";
 import { QUIZ_LANGUAGE_BY_ID } from "../data/languages";
 import { SENTENCE_MEANINGS } from "../data/languageTexts";
 import { buildLanguageRound, isSpokenAt, nearestSpoken, sentenceOf, type LanguageQuestion } from "../quiz/languageGuess";
-import { compassName, distanceKm, initialBearing, LOCATE_MAX_POINTS, LOCATE_MAX_TRIES, locatePoints, pointToward } from "../quiz/locateHints";
+import { compassName, distanceKm, initialBearing, LOCATE_MAX_POINTS, LOCATE_MAX_TRIES, locatePoints } from "../quiz/locateHints";
 import { tapFeedback } from "../utils/haptics";
 
 const COUNTRY_BY_ID = new Map(COUNTRIES.map((c) => [c.id, c]));
 const REPEAT_OCEAN_KM = 150;
-const ARROW_LOOKAHEAD_DEG = 3;
 /** Countries named on the reveal before "+N more". */
 const MAX_NAMED = 5;
 
@@ -28,7 +28,6 @@ interface Guess {
   at: [number, number];
   km: number;
   bearing: number;
-  toward: [number, number] | null;
 }
 
 interface Outcome {
@@ -66,9 +65,8 @@ function LanguageGuessGame({ round, onPlayAgain }: { round: LanguageQuestion[]; 
   const { colors, type, space, radius } = useTheme();
   const t = useT();
   const goBack = useSafeBack();
-  const { width, height } = useWindowDimensions();
-  const globeSize = Math.min(width - space.lg * 2, height * 0.36, 420);
-  const globeHeight = Math.min(globeSize + space.md, height * 0.38);
+  const { height } = useWindowDimensions();
+  const chrome = useStageChrome();
 
   const [index, setIndex] = useState(0);
   const [guesses, setGuesses] = useState<Guess[]>([]);
@@ -120,7 +118,6 @@ function LanguageGuessGame({ round, onPlayAgain }: { round: LanguageQuestion[]; 
         at: lonLat,
         km: nearest.km,
         bearing: initialBearing(lonLat, nearest.point),
-        toward: pointToward(lonLat, nearest.point, ARROW_LOOKAHEAD_DEG),
       };
       const next = [...tries, guess];
       guessesRef.current = next;
@@ -158,8 +155,8 @@ function LanguageGuessGame({ round, onPlayAgain }: { round: LanguageQuestion[]; 
   }, [guesses, outcome, language]);
 
   const globeGuesses = useMemo<GlobeGuess[]>(
-    () => guesses.map((g, i) => ({ at: g.at, toward: !outcome && i === guesses.length - 1 ? g.toward : null })),
-    [guesses, outcome]
+    () => guesses.map((g) => ({ at: g.at })),
+    [guesses]
   );
 
   const total = outcomes.reduce((a, o) => a + o.points, 0);
@@ -224,143 +221,121 @@ function LanguageGuessGame({ round, onPlayAgain }: { round: LanguageQuestion[]; 
   const spokenList =
     spokenNames.length > MAX_NAMED ? `${spokenNames.slice(0, MAX_NAMED).join(", ")} ${t("lang.more", { count: spokenNames.length - MAX_NAMED })}` : spokenNames.join(", ");
 
-  return (
-    <GradientBackground>
-      <SafeAreaView style={{ flex: 1 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: space.lg, paddingTop: space.sm }}>
-          <Pressable onPress={goBack} hitSlop={12} accessibilityRole="button" accessibilityLabel={t("lang.quit")}>
-            <Ionicons name="close" size={26} color={colors.textPrimary} />
-          </Pressable>
-          <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: colors.textMuted, flex: 1, textAlign: "center" }]} numberOfLines={1}>
-            {`${t("learn.languageGuess")} · ${index + 1}/${round.length}`.toUpperCase()}
-          </Text>
-          <Text style={[type.data, { color: colors.accent, minWidth: 26, textAlign: "right" }]} accessibilityLabel={t("locate.pointsA11y", { points: total })}>
+  const top = (
+    <>
+      <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: space.lg, paddingTop: space.sm }}>
+        <Pressable
+          onPress={goBack}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel={t("lang.quit")}
+          style={[chrome, { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" }]}
+        >
+          <Ionicons name="close" size={22} color={colors.textPrimary} />
+        </Pressable>
+        <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: colors.textMuted, flex: 1, textAlign: "center" }]} numberOfLines={1}>
+          {`${t("learn.languageGuess")} · ${index + 1}/${round.length}`.toUpperCase()}
+        </Text>
+        <View style={[chrome, { minWidth: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 }]}>
+          <Text style={[type.data, { color: colors.accent }]} accessibilityLabel={t("locate.pointsA11y", { points: total })}>
             {total}
           </Text>
         </View>
+      </View>
 
-        {/* The sentence. Shown as written, in its own script and direction. */}
-        <View
+      {/* The sentence. Shown as written, in its own script and direction. */}
+      <StageCard style={{ marginTop: space.sm }}>
+        <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: colors.accent, marginBottom: 6 }]}>
+          {t("lang.prompt").toUpperCase()}
+        </Text>
+        <Text
+          accessibilityLabel={`${t("lang.sentenceA11y")}: ${sentence.text}`}
           style={{
-            marginHorizontal: space.lg,
-            marginTop: space.md,
-            padding: space.md,
-            borderRadius: radius.md,
-            backgroundColor: colors.surfaceRaised,
-            borderWidth: 1,
-            borderColor: colors.border,
+            color: colors.textPrimary,
+            fontSize,
+            lineHeight: Math.round(fontSize * 1.45),
+            writingDirection: sentence.rtl ? "rtl" : "ltr",
+            textAlign: sentence.rtl ? "right" : "left",
           }}
         >
-          <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: colors.textMuted, marginBottom: 6 }]}>
-            {t("lang.prompt").toUpperCase()}
-          </Text>
-          <Text
-            accessibilityLabel={`${t("lang.sentenceA11y")}: ${sentence.text}`}
-            style={{
-              color: colors.textPrimary,
-              fontSize,
-              lineHeight: Math.round(fontSize * 1.45),
-              writingDirection: sentence.rtl ? "rtl" : "ltr",
-              textAlign: sentence.rtl ? "right" : "left",
-            }}
-          >
-            {sentence.text}
-          </Text>
-          <View
-            accessible
-            accessibilityLabel={
-              outcome ? t("locate.pointsA11y", { points: outcome.points }) : t("locate.triesA11y", { left: triesLeft, max: LOCATE_MAX_TRIES, points: worth })
-            }
-            style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: space.sm }}
-          >
-            {Array.from({ length: LOCATE_MAX_TRIES }, (_, i) => {
-              const used = i < guesses.length;
-              const wasHit = outcome?.found && i === guesses.length;
-              return (
-                <View
-                  key={i}
-                  style={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: 5,
-                    backgroundColor: wasHit ? colors.accentSecondary : used ? colors.ember : outcome ? "transparent" : colors.accent,
-                    borderWidth: 1,
-                    borderColor: wasHit ? colors.accentSecondary : used ? colors.ember : colors.accent,
-                  }}
-                />
-              );
-            })}
-            <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: colors.textMuted, marginLeft: 4 }]}>
-              {(outcome
-                ? t(outcome.points === 1 ? "locate.plusPoint" : "locate.plusPoints", { points: outcome.points })
-                : `${t("locate.worth", { points: worth })} · ${t("lang.tapHint")}`
-              ).toUpperCase()}
-            </Text>
-          </View>
-        </View>
-
-        <View style={{ marginTop: space.sm }}>
-          <Globe
-            size={globeSize}
-            width={width}
-            height={globeHeight}
-            highlights={highlights}
-            guesses={globeGuesses}
-            flyToCountryId={outcome ? (outcome.foundAt ?? language.countries[0]) : null}
-            onTap={handleTap}
-          />
-        </View>
-
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.sm }}>
-          {!outcome && last && (
-            <View
-              accessibilityLiveRegion="polite"
-              style={{ padding: space.md, borderRadius: radius.md, backgroundColor: colors.surfaceRaised, borderLeftWidth: 3, borderLeftColor: colors.ember, flexDirection: "row", gap: space.md, alignItems: "center" }}
-            >
+          {sentence.text}
+        </Text>
+        <View
+          accessible
+          accessibilityLabel={
+            outcome ? t("locate.pointsA11y", { points: outcome.points }) : t("locate.triesA11y", { left: triesLeft, max: LOCATE_MAX_TRIES, points: worth })
+          }
+          style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: space.sm }}
+        >
+          {Array.from({ length: LOCATE_MAX_TRIES }, (_, i) => {
+            const used = i < guesses.length;
+            const wasHit = outcome?.found && i === guesses.length;
+            return (
               <View
-                accessible
-                accessibilityLabel={t("locate.directionA11y", { direction: t(`compass.${compassName(last.bearing)}` as const) })}
-                style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center" }}
-              >
-                <Ionicons name="arrow-up" size={22} color={colors.accentBright} style={{ transform: [{ rotate: `${last.bearing}deg` }] }} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: colors.ember, marginBottom: 2 }]}>
-                  {t(triesLeft === 1 ? "locate.notQuiteTry" : "locate.notQuiteTries", { left: triesLeft }).toUpperCase()}
-                </Text>
-                <Text style={[type.bodySmall, { color: colors.textPrimary }]}>
-                  {t("lang.missHint", {
-                    place: name(last.tappedId),
-                    distance: last.km < 10 ? t("locate.under10km") : t("locate.km", { km: Math.round(last.km) }),
-                    direction: t(`compass.${compassName(last.bearing)}` as const),
-                  })}
-                </Text>
-                {hints.filter(Boolean).map((h) => (
-                  <Text key={h} style={[type.bodySmall, { color: colors.accent, marginTop: 4, fontFamily: fontFamily.bodySemiBold }]}>
-                    {t("lang.hint")} · {h}
-                  </Text>
-                ))}
-              </View>
-            </View>
-          )}
-          {!outcome && note && <Text style={[type.bodySmall, { color: colors.textMuted, textAlign: "center" }]}>{note}</Text>}
-          {!outcome && (
-            <Pressable onPress={skip} accessibilityRole="button" hitSlop={8} style={{ alignSelf: "center", paddingVertical: space.xs, paddingHorizontal: space.md }}>
-              <Text style={[type.bodySmall, { color: colors.textMuted, textDecorationLine: "underline" }]}>{t("locate.showMe")}</Text>
-            </Pressable>
-          )}
+                key={i}
+                style={{
+                  width: 18,
+                  height: 4,
+                  borderRadius: 2,
+                  backgroundColor: wasHit ? colors.accentSecondary : used ? colors.ember : outcome ? colors.border : colors.accent,
+                }}
+              />
+            );
+          })}
+          <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: colors.textMuted, marginLeft: 4, flexShrink: 1 }]}>
+            {(outcome
+              ? t(outcome.points === 1 ? "locate.plusPoint" : "locate.plusPoints", { points: outcome.points })
+              : `${t("locate.worth", { points: worth })} · ${t("lang.tapHint")}`
+            ).toUpperCase()}
+          </Text>
+        </View>
+      </StageCard>
+    </>
+  );
 
-          {outcome && (
-            <View
-              accessibilityLiveRegion="polite"
-              style={{
-                padding: space.md,
-                borderRadius: radius.md,
-                backgroundColor: colors.surfaceRaised,
-                borderLeftWidth: 3,
-                borderLeftColor: outcome.found ? colors.accentSecondary : colors.ember,
-              }}
-            >
+  const bottom = (
+    <View pointerEvents="box-none" style={{ gap: space.sm, paddingBottom: space.md }}>
+      {!outcome && note && (
+        <View style={[chrome, { alignSelf: "center", borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: space.md, marginHorizontal: space.lg }]}>
+          <Text style={[type.bodySmall, { color: colors.textSecondary, textAlign: "center" }]}>{note}</Text>
+        </View>
+      )}
+      {!outcome && last && (
+        <StageCard accent={colors.ember}>
+          <View accessibilityLiveRegion="polite">
+            <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: colors.ember, marginBottom: 2 }]}>
+              {t(triesLeft === 1 ? "locate.notQuiteTry" : "locate.notQuiteTries", { left: triesLeft }).toUpperCase()}
+            </Text>
+            <Text style={[type.bodySmall, { color: colors.textPrimary }]}>
+              {t("lang.missHint", {
+                place: name(last.tappedId),
+                distance: last.km < 10 ? t("locate.under10km") : t("locate.km", { km: Math.round(last.km) }),
+                direction: t(`compass.${compassName(last.bearing)}` as const),
+              })}
+            </Text>
+            {hints.filter(Boolean).map((h) => (
+              <Text key={h} style={[type.bodySmall, { color: colors.accent, marginTop: 4, fontFamily: fontFamily.bodySemiBold }]}>
+                {t("lang.hint")} · {h}
+              </Text>
+            ))}
+          </View>
+        </StageCard>
+      )}
+      {!outcome && (
+        <Pressable
+          onPress={skip}
+          accessibilityRole="button"
+          hitSlop={8}
+          style={[chrome, { alignSelf: "center", borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: space.md }]}
+        >
+          <Text style={[type.bodySmall, { color: colors.textMuted }]}>{t("locate.showMe")}</Text>
+        </Pressable>
+      )}
+
+      {outcome && (
+        <StageCard accent={outcome.found ? colors.accentSecondary : colors.ember} style={{ padding: 0 }}>
+          <ScrollView style={{ maxHeight: height * 0.34 }} contentContainerStyle={{ padding: space.md }}>
+            <View accessibilityLiveRegion="polite">
               <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: outcome.found ? colors.accentSecondary : colors.ember, marginBottom: 4, fontFamily: fontFamily.mono }]}>
                 {(outcome.found
                   ? outcome.attempts === 1
@@ -380,16 +355,29 @@ function LanguageGuessGame({ round, onPlayAgain }: { round: LanguageQuestion[]; 
               </Text>
               <Text style={[type.body, { color: colors.textPrimary, fontStyle: "italic", marginTop: 2 }]}>“{SENTENCE_MEANINGS[t.lang][q.sentenceIndex]}”</Text>
             </View>
-          )}
-        </ScrollView>
+          </ScrollView>
+        </StageCard>
+      )}
+      {outcome && (
+        <View style={{ paddingHorizontal: space.lg }}>
+          <PrimaryButton label={index + 1 >= round.length ? t("quiz.seeResults") : t("common.next")} onPress={next} />
+        </View>
+      )}
+    </View>
+  );
 
-        {outcome && (
-          <View style={{ paddingHorizontal: space.lg, paddingBottom: space.md }}>
-            <PrimaryButton label={index + 1 >= round.length ? t("quiz.seeResults") : t("common.next")} onPress={next} />
-          </View>
-        )}
-      </SafeAreaView>
-    </GradientBackground>
+  return (
+    <GlobeStage
+      globe={{
+        highlights,
+        guesses: globeGuesses,
+        flyToCountryId: outcome ? (outcome.foundAt ?? language.countries[0]) : null,
+        zoomToCountry: true,
+        onTap: handleTap,
+      }}
+      top={top}
+      bottom={bottom}
+    />
   );
 }
 

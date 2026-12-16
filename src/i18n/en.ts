@@ -408,7 +408,6 @@ export const en = {
   "locate.plusPoint": "+{points} point",
   "locate.plusPoints": "+{points} points",
   "locate.worth": "Worth {points}",
-  "locate.directionA11y": "Direction: {direction}",
   "locate.notQuiteTry": "Not quite · {left} try left",
   "locate.notQuiteTries": "Not quite · {left} tries left",
   "locate.missHint": "That's {place}. {country} is {distance} away to the {direction}.",

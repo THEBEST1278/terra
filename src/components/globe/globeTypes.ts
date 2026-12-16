@@ -16,10 +16,9 @@ export const DENSITY_BREAKS = [10, 50, 150, 400] as const;
  */
 export type GlobeHighlight = "correct" | "wrong" | "route" | "target" | "option";
 
-/** A wrong guess in Find it: a dot where the player tapped, optionally with an arrow aimed at `toward` (a point a little way along the route to the answer). */
+/** A wrong guess in a tap-the-globe game: a dot where the player tapped. */
 export interface GlobeGuess {
   at: [number, number];
-  toward?: [number, number] | null;
 }
 
 export interface GlobeProps {
@@ -35,7 +34,7 @@ export interface GlobeProps {
   masteryByCca3?: Map<string, number>;
   /** Fill specific countries (overrides the layer's fill for them). */
   highlights?: Record<string, GlobeHighlight>;
-  /** Wrong guesses to mark; the last one with `toward` gets a direction arrow. */
+  /** Wrong guesses to mark with a dot. */
   guesses?: GlobeGuess[];
   /** Animate the globe to center this country whenever it changes. */
   flyToCountryId?: string | null;
@@ -51,4 +50,14 @@ export interface GlobeProps {
    * Defaults to on for exploring and off in tap games, where they'd give answers away.
    */
   showLabels?: boolean;
+  /**
+   * Full-screen mode: the globe hangs in space (stars, atmosphere, shading)
+   * and zooms out past the view's edges instead of into a round window. Give
+   * it the whole screen and float the game's cards on top.
+   */
+  immersive?: boolean;
+  /** Where the globe's center sits, from the top of the view (default: the middle). Changes glide. */
+  centerY?: number;
+  /** With `flyToCountryId`: zoom in close on the country, and back out when it's cleared. */
+  zoomToCountry?: boolean;
 }

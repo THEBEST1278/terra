@@ -106,8 +106,8 @@ How it works on a static host:
   island nations have no land neighbors).
 - **Find it on the globe**: no multiple choice. You rotate the globe and
   tap where the country is, with **three tries** per country. Each miss says
-  how far away the country is (to its nearest edge) and which way, with a
-  compass and an arrow on the globe pointing along the shortest route.
+  how far away the country is (to its nearest edge) and which way, in words
+  (no arrow pointing at the answer).
   Points drop with each wrong try: **3 / 2 / 1**, or 0 if you run out.
   Finds that took more than one try are graded "Hard" for FSRS, so they come
   back sooner. The reveal flies to the answer and says what the country
@@ -347,6 +347,17 @@ hand-written and never touched by the generator.
 
 ### Regional Flags, and no more food quiz (December 2026)
 
+- The globe is the whole screen now, on the Globe tab and in Find it,
+  Challenges, Guess the Language and Travel Route. It hangs in space (stars
+  that drift as it turns, an atmosphere glow, shading toward the edge), zooms
+  in until the map fills the screen, and the game's cards float on top. In
+  the games, the camera swoops in on the answer and back out for the next
+  question. With the Classic style, land now has a soft fill.
+- Steadier zooming: a finger landing or lifting mid-pinch no longer makes the
+  globe jump, pinching back out after hitting the zoom limit responds right
+  away, and letting go after a pinch never sends the globe spinning.
+- No more arrow pointing at the answer in Find it, Challenges and Guess the
+  Language. A miss still says how far off you were and which way.
 - New **Guess the Language** mode (marked Hard): read a real sentence in one
   of 100 languages, in its own script, and tap where it's spoken on the
   globe.

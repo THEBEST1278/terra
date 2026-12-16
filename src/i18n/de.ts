@@ -406,7 +406,6 @@ export const de: Record<TranslationKey, string> = {
   "locate.plusPoint": "+{points} Punkt",
   "locate.plusPoints": "+{points} Punkte",
   "locate.worth": "{points} möglich",
-  "locate.directionA11y": "Richtung: {direction}",
   "locate.notQuiteTry": "Nicht ganz · noch {left} Versuch",
   "locate.notQuiteTries": "Nicht ganz · noch {left} Versuche",
   "locate.missHint": "Das ist {place}. {country} liegt {distance} weiter in Richtung {direction}.",
