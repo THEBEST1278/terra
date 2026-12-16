@@ -1,14 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { View } from "react-native";
 import {
-  BlendMode,
   Canvas,
   ClipOp,
   createPicture,
   PaintStyle,
   Picture,
   Skia,
-  StrokeCap,
   StrokeJoin,
   TileMode,
   useFont,
@@ -62,8 +60,8 @@ const INITIAL_ROTATION = { lambda: -20, phi: -12 };
 const FLY_MS = 650;
 /** Friction for the spin that continues after a flick (closer to 1 = longer glide). */
 const FLICK_DECELERATION = 0.994;
-/** Soft fade at the viewport's edges, so a zoomed-in globe never ends in a hard box. */
-const EDGE_FADE = 28;
+/** The globe stays round: zoomed in, it is seen through a circular window this far inside the view. */
+const LENS_INSET = 2;
 /** Points slightly behind the limb still count as visible so outlines reach the edge without popping. */
 const HORIZON = -0.03;
 const DEG2RAD = Math.PI / 180;
@@ -104,11 +102,9 @@ interface FrameStyle {
   labelWidth: number[];
   labelColor: number;
   labelHalo: number;
-  /** Wrong-guess dots as flat unit vectors, and the hint arrow as [from xyz, toward xyz] (empty when none). */
+  /** Wrong-guess dots as flat unit vectors. */
   guessXYZ: number[];
-  arrowXYZ: number[];
   guessColor: number;
-  arrowColor: number;
 }
 
 /** Relative luminance (0 = black, 1 = white) of a "#RRGGBB" color. */
@@ -209,23 +205,10 @@ function addOpenLine(builder: SkPathBuilder, start: number, length: number, t: n
   }
 }
 
-/** Fades content toward the two edges along one axis (DstIn keeps the destination where the gradient is opaque). */
-function fadeEdges(canvas: SkCanvas, width: number, height: number, vertical: boolean) {
+/** Radius of the round window a zoomed-in globe is seen through: the largest circle that fits the view. */
+function lensRadius(width: number, height: number): number {
   "worklet";
-  const length = vertical ? height : width;
-  const f = Math.min(0.45, EDGE_FADE / length);
-  const paint = Skia.Paint();
-  paint.setBlendMode(BlendMode.DstIn);
-  paint.setShader(
-    Skia.Shader.MakeLinearGradient(
-      { x: 0, y: 0 },
-      vertical ? { x: 0, y: height } : { x: width, y: 0 },
-      [Skia.Color(0x00000000), Skia.Color(0xff000000), Skia.Color(0xff000000), Skia.Color(0x00000000)],
-      [0, f, 1 - f, 1],
-      TileMode.Clamp
-    )
-  );
-  canvas.drawRect(Skia.XYWHRect(0, 0, width, height), paint);
+  return Math.min(width, height) / 2 - LENS_INSET;
 }
 
 /** Draws one frame of the globe. Runs on the UI thread (a worklet), so dragging never re-renders React. */
@@ -246,9 +229,11 @@ function drawGlobe(canvas: SkCanvas, lambdaDeg: number, phiDeg: number, zoom: nu
   const vy = sinP;
   const vz = cosP * cosL;
 
-  const fadeVertical = cy - R < EDGE_FADE || cy + R > s.height - EDGE_FADE;
-  const fadeHorizontal = cx - R < EDGE_FADE || cx + R > s.width - EDGE_FADE;
-  if (fadeVertical || fadeHorizontal) canvas.saveLayer();
+  // Zoomed in past the view, the globe is seen through a round window instead of a box.
+  const lensR = lensRadius(s.width, s.height);
+  const clipped = R * (s.glowColor !== 0 ? 1.09 : 1) > lensR;
+  // What's visible of the globe: its own disc, or the window when that's smaller.
+  const discR = Math.min(R, lensR);
 
   const fill = Skia.Paint();
   fill.setAntiAlias(true);
@@ -257,6 +242,13 @@ function drawGlobe(canvas: SkCanvas, lambdaDeg: number, phiDeg: number, zoom: nu
   stroke.setAntiAlias(true);
   stroke.setStyle(PaintStyle.Stroke);
   stroke.setStrokeJoin(StrokeJoin.Round);
+
+  if (clipped) {
+    const lens = Skia.PathBuilder.Make();
+    lens.addCircle(cx, cy, lensR);
+    canvas.save();
+    canvas.clipPath(lens.detach(), ClipOp.Intersect, true);
+  }
 
   // Atmosphere: a soft halo just outside the globe (some styles only).
   if (s.glowColor !== 0) {
@@ -439,7 +431,7 @@ function drawGlobe(canvas: SkCanvas, lambdaDeg: number, phiDeg: number, zoom: nu
       // …or by the edge of the globe: its farthest corner must be inside the disc.
       const fx = Math.abs(px - cx) + w / 2 + 2;
       const fy = Math.abs(py - cy) + h / 2;
-      if (fx * fx + fy * fy > R * R * 0.94) continue;
+      if (fx * fx + fy * fy > discR * discR * 0.94) continue;
       let clash = false;
       for (let k = 0; k < placed.length; k += 4) {
         if (left < placed[k + 2] && right > placed[k] && top < placed[k + 3] && bottom > placed[k + 1]) {
@@ -467,53 +459,25 @@ function drawGlobe(canvas: SkCanvas, lambdaDeg: number, phiDeg: number, zoom: nu
     stroke.setStrokeWidth(1.5);
     canvas.drawCircle(gx, gy, 6, stroke);
   }
-  // …and an arrow from the latest one, aimed along the shortest route to the answer.
-  if (s.arrowXYZ.length === 6) {
-    const a = s.arrowXYZ;
-    const [ax, ay, az] = toScreen(a[0], a[1], a[2], t, R, cx, cy);
-    const [bx, by] = toScreen(a[3], a[4], a[5], t, R, cx, cy);
-    const len = Math.hypot(bx - ax, by - ay);
-    if (az > HORIZON && len > 1e-6) {
-      const ux = (bx - ax) / len;
-      const uy = (by - ay) / len;
-      const nx = -uy;
-      const ny = ux;
-      const shaft = Skia.PathBuilder.Make();
-      shaft.moveTo(ax + ux * 10, ay + uy * 10);
-      shaft.lineTo(ax + ux * 42, ay + uy * 42);
-      const head = Skia.PathBuilder.Make();
-      head.addPoly(
-        [
-          { x: ax + ux * 56, y: ay + uy * 56 },
-          { x: ax + ux * 40 + nx * 8, y: ay + uy * 40 + ny * 8 },
-          { x: ax + ux * 40 - nx * 8, y: ay + uy * 40 - ny * 8 },
-        ],
-        true
-      );
-      const shaftPath = shaft.detach();
-      const headPath = head.detach();
-      // Dark underlay first, so the arrow reads on any background.
-      stroke.setStrokeCap(StrokeCap.Round);
-      stroke.setColor(Skia.Color(s.background));
-      stroke.setAlphaf(0.9);
-      stroke.setStrokeWidth(6);
-      canvas.drawPath(shaftPath, stroke);
-      stroke.setStrokeWidth(3);
-      canvas.drawPath(headPath, stroke);
-      stroke.setColor(Skia.Color(s.arrowColor));
-      stroke.setAlphaf(1);
-      stroke.setStrokeWidth(3);
-      canvas.drawPath(shaftPath, stroke);
-      fill.setColor(Skia.Color(s.arrowColor));
-      fill.setAlphaf(1);
-      canvas.drawPath(headPath, fill);
-    }
-  }
-
-  if (fadeVertical || fadeHorizontal) {
-    if (fadeVertical) fadeEdges(canvas, s.width, s.height, true);
-    if (fadeHorizontal) fadeEdges(canvas, s.width, s.height, false);
-    canvas.restore();
+  if (clipped) canvas.restore();
+  if (R > lensR) {
+    // The window's rim, shaded like the edge of a sphere, so it reads as the globe up close.
+    const rgb = s.ocean[2] & 0x00ffffff;
+    fill.setShader(
+      Skia.Shader.MakeRadialGradient(
+        { x: cx, y: cy },
+        lensR,
+        [Skia.Color(rgb), Skia.Color(rgb), Skia.Color((rgb | 0x8c000000) >>> 0)],
+        [0, 0.8, 1],
+        TileMode.Clamp
+      )
+    );
+    canvas.drawCircle(cx, cy, lensR, fill);
+    fill.setShader(null);
+    stroke.setColor(Skia.Color(s.accent));
+    stroke.setAlphaf(0.5);
+    stroke.setStrokeWidth(1.25);
+    canvas.drawCircle(cx, cy, lensR, stroke);
   }
 }
 
@@ -560,12 +524,18 @@ export default function GlobeCanvas({
   const lambda = useSharedValue(INITIAL_ROTATION.lambda);
   const phi = useSharedValue(INITIAL_ROTATION.phi);
   const zoom = useSharedValue(1);
-  const savedZoom = useSharedValue(1);
   /** Sphere point under the dragging finger (null when the finger is off the globe). */
   const dragAnchor = useSharedValue<[number, number, number] | null>(null);
   /** Sphere point under the pinch's focal point, kept there while zooming. */
   const pinchAnchor = useSharedValue<[number, number, number] | null>(null);
   const pinching = useSharedValue(false);
+  /** Set once a pinch starts, so lifting the fingers afterwards never flings the globe. */
+  const pinchedThisTouch = useSharedValue(false);
+  const lastScale = useSharedValue(1);
+  const pinchPointers = useSharedValue(0);
+  const panPointers = useSharedValue(0);
+  /** More than one finger has touched down since the first one did. */
+  const multiTouch = useSharedValue(false);
 
   // ---- Colors for this render (recomputed only when data/theme change) ----
   const style = useMemo<FrameStyle>(() => {
@@ -614,14 +584,10 @@ export default function GlobeCanvas({
     const labelHalo = lightOcean ? hexToArgb(globeTheme?.land ?? "#F4EEDC", 0.85) : hexToArgb(globeTheme?.ocean?.[2] ?? colors.background, 0.8);
 
     const guessXYZ = (guesses ?? []).flatMap((g) => lonLatToXYZ(g.at));
-    const withArrow = [...(guesses ?? [])].reverse().find((g) => g.toward);
-    const arrowXYZ = withArrow?.toward ? [...lonLatToXYZ(withArrow.at), ...lonLatToXYZ(withArrow.toward)] : [];
 
     return {
       guessXYZ,
-      arrowXYZ,
       guessColor: hexToArgb(colors.ember),
-      arrowColor: hexToArgb(colors.accentBright),
       width,
       height,
       radius,
@@ -686,6 +652,8 @@ export default function GlobeCanvas({
 
   const handleTap = useCallback(
     (x: number, y: number, l: number, p: number, z: number) => {
+      // Outside the round window (or the globe itself) there's nothing to tap.
+      if (Math.hypot(x - cx, y - cy) > Math.min(radius * z + 12, lensRadius(width, height))) return;
       const hit = hitTest(x, y, { rotation: { lambda: l, phi: p }, radius: radius * z, cx, cy });
       if (onTapRef.current) {
         onTapRef.current(hit);
@@ -698,27 +666,47 @@ export default function GlobeCanvas({
       if (selectTimer.current) clearTimeout(selectTimer.current);
       selectTimer.current = setTimeout(() => onSelectRef.current?.(id), 380);
     },
-    [radius, cx, cy, flyTo]
+    [radius, cx, cy, width, height, flyTo]
   );
 
   // ---- Gestures (callbacks are UI-thread worklets) ----
+  // One finger turns the globe, two zoom it. A change in the number of fingers
+  // (a second one landing, one lifting) re-grabs the globe where the fingers
+  // are now instead of jumping, and a pinch never ends in a flick.
   const pan = usePanGesture({
     minDistance: 2,
-    maxPointers: 1,
+    // The pan sees every finger (the tap only sees the first), so it keeps count:
+    // the first finger starts a fresh touch, and any second one means it's not a tap.
+    onTouchesDown: (e) => {
+      "worklet";
+      if (e.numberOfTouches <= 1) {
+        multiTouch.value = false;
+        pinchedThisTouch.value = false;
+      } else {
+        multiTouch.value = true;
+      }
+    },
     onBegin: (e) => {
       "worklet";
       // Touching the globe stops any glide or fly-to, and grabs the point under the finger.
       cancelAnimation(lambda);
       cancelAnimation(phi);
+      pinchedThisTouch.value = false;
+      panPointers.value = e.numberOfPointers;
       const R = radius * zoom.value;
       dragAnchor.value = screenToSphere((e.x - cx) / R, (e.y - cy) / R, lambda.value, phi.value);
     },
     onUpdate: (e) => {
       "worklet";
-      if (pinching.value) return;
       const R = radius * zoom.value;
       const u = (e.x - cx) / R;
       const v = (e.y - cy) / R;
+      if (pinching.value || e.numberOfPointers !== 1 || panPointers.value !== 1) {
+        // The pinch is in charge; keep the anchor fresh for when one finger is left.
+        panPointers.value = e.numberOfPointers;
+        dragAnchor.value = screenToSphere(u, v, lambda.value, phi.value);
+        return;
+      }
       const grabbed = dragAnchor.value;
       if (grabbed) {
         // Keep the grabbed spot exactly under the finger.
@@ -738,13 +726,20 @@ export default function GlobeCanvas({
     },
     onDeactivate: (e) => {
       "worklet";
-      if (pinching.value || reduceMotionSV.value) return;
+      if (e.canceled || pinching.value || pinchedThisTouch.value || reduceMotionSV.value) return;
       // A flick keeps the globe turning, slowing down like a real one.
       const k = RAD2DEG / (radius * zoom.value);
       lambda.value = withDecay({ velocity: e.velocityX * k, deceleration: FLICK_DECELERATION });
       phi.value = withDecay({ velocity: e.velocityY * k, deceleration: FLICK_DECELERATION, clamp: [-80, 80] });
     },
   });
+
+  /** Grabs the sphere point under the pinch's focal point (null when it's off the globe). */
+  const grabPinch = (focalX: number, focalY: number) => {
+    "worklet";
+    const R = radius * zoom.value;
+    pinchAnchor.value = screenToSphere((focalX - cx) / R, (focalY - cy) / R, lambda.value, phi.value);
+  };
   const pinch = usePinchGesture({
     onBegin: () => {
       "worklet";
@@ -753,28 +748,48 @@ export default function GlobeCanvas({
     },
     onActivate: (e) => {
       "worklet";
+      cancelAnimation(lambda);
+      cancelAnimation(phi);
       pinching.value = true;
-      savedZoom.value = zoom.value;
-      const R = radius * zoom.value;
-      pinchAnchor.value = screenToSphere((e.focalX - cx) / R, (e.focalY - cy) / R, lambda.value, phi.value);
+      pinchedThisTouch.value = true;
+      lastScale.value = e.scale;
+      pinchPointers.value = e.numberOfPointers;
+      grabPinch(e.focalX, e.focalY);
     },
     onUpdate: (e) => {
       "worklet";
-      zoom.value = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, savedZoom.value * e.scale));
+      if (!(e.scale > 0) || !Number.isFinite(e.focalX) || !Number.isFinite(e.focalY)) return;
+      if (e.numberOfPointers !== pinchPointers.value) {
+        // A finger joined or left: the focal point jumps, so start over from here.
+        pinchPointers.value = e.numberOfPointers;
+        lastScale.value = e.scale;
+        grabPinch(e.focalX, e.focalY);
+        return;
+      }
+      // Step by the change since the last event, so hitting the zoom limit never
+      // leaves the pinch "stuck" on the way back.
+      const step = e.scale / (lastScale.value > 0 ? lastScale.value : e.scale);
+      lastScale.value = e.scale;
+      zoom.value = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom.value * step));
       // Zoom toward the fingers: the spot between them stays put (two-finger drags pan, too).
       const grabbed = pinchAnchor.value;
-      if (!grabbed) return;
+      if (!grabbed) {
+        grabPinch(e.focalX, e.focalY); // the fingers may have come onto the globe
+        return;
+      }
       const R = radius * zoom.value;
       const rot = solveAnchorRotation(grabbed, (e.focalX - cx) / R, (e.focalY - cy) / R, lambda.value, phi.value);
       if (rot) {
         lambda.value = rot[0];
         phi.value = rot[1];
+      } else {
+        grabPinch(e.focalX, e.focalY);
       }
     },
     onFinalize: () => {
       "worklet";
       pinching.value = false;
-      savedZoom.value = zoom.value;
+      pinchAnchor.value = null;
       dragAnchor.value = null; // a finger left on screen re-grabs on its next move
     },
   });
@@ -783,6 +798,8 @@ export default function GlobeCanvas({
     maxDistance: 10,
     onActivate: (e) => {
       "worklet";
+      // Lifting the fingers after a pinch or two-finger drag isn't a guess.
+      if (multiTouch.value || pinchedThisTouch.value) return;
       scheduleOnRN(handleTap, e.x, e.y, lambda.value, phi.value, zoom.value);
     },
   });

@@ -14,12 +14,11 @@ import { COUNTRIES } from "../data/countries";
 import { QUIZ_LANGUAGE_BY_ID } from "../data/languages";
 import { SENTENCE_MEANINGS } from "../data/languageTexts";
 import { buildLanguageRound, isSpokenAt, nearestSpoken, sentenceOf, type LanguageQuestion } from "../quiz/languageGuess";
-import { compassName, distanceKm, initialBearing, LOCATE_MAX_POINTS, LOCATE_MAX_TRIES, locatePoints, pointToward } from "../quiz/locateHints";
+import { compassName, distanceKm, initialBearing, LOCATE_MAX_POINTS, LOCATE_MAX_TRIES, locatePoints } from "../quiz/locateHints";
 import { tapFeedback } from "../utils/haptics";
 
 const COUNTRY_BY_ID = new Map(COUNTRIES.map((c) => [c.id, c]));
 const REPEAT_OCEAN_KM = 150;
-const ARROW_LOOKAHEAD_DEG = 3;
 /** Countries named on the reveal before "+N more". */
 const MAX_NAMED = 5;
 
@@ -28,7 +27,6 @@ interface Guess {
   at: [number, number];
   km: number;
   bearing: number;
-  toward: [number, number] | null;
 }
 
 interface Outcome {
@@ -120,7 +118,6 @@ function LanguageGuessGame({ round, onPlayAgain }: { round: LanguageQuestion[]; 
         at: lonLat,
         km: nearest.km,
         bearing: initialBearing(lonLat, nearest.point),
-        toward: pointToward(lonLat, nearest.point, ARROW_LOOKAHEAD_DEG),
       };
       const next = [...tries, guess];
       guessesRef.current = next;
@@ -158,8 +155,8 @@ function LanguageGuessGame({ round, onPlayAgain }: { round: LanguageQuestion[]; 
   }, [guesses, outcome, language]);
 
   const globeGuesses = useMemo<GlobeGuess[]>(
-    () => guesses.map((g, i) => ({ at: g.at, toward: !outcome && i === guesses.length - 1 ? g.toward : null })),
-    [guesses, outcome]
+    () => guesses.map((g) => ({ at: g.at })),
+    [guesses]
   );
 
   const total = outcomes.reduce((a, o) => a + o.points, 0);
@@ -315,16 +312,9 @@ function LanguageGuessGame({ round, onPlayAgain }: { round: LanguageQuestion[]; 
           {!outcome && last && (
             <View
               accessibilityLiveRegion="polite"
-              style={{ padding: space.md, borderRadius: radius.md, backgroundColor: colors.surfaceRaised, borderLeftWidth: 3, borderLeftColor: colors.ember, flexDirection: "row", gap: space.md, alignItems: "center" }}
+              style={{ padding: space.md, borderRadius: radius.md, backgroundColor: colors.surfaceRaised, borderLeftWidth: 3, borderLeftColor: colors.ember }}
             >
-              <View
-                accessible
-                accessibilityLabel={t("locate.directionA11y", { direction: t(`compass.${compassName(last.bearing)}` as const) })}
-                style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center" }}
-              >
-                <Ionicons name="arrow-up" size={22} color={colors.accentBright} style={{ transform: [{ rotate: `${last.bearing}deg` }] }} />
-              </View>
-              <View style={{ flex: 1 }}>
+              <View>
                 <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: colors.ember, marginBottom: 2 }]}>
                   {t(triesLeft === 1 ? "locate.notQuiteTry" : "locate.notQuiteTries", { left: triesLeft }).toUpperCase()}
                 </Text>

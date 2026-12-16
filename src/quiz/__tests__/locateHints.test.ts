@@ -1,4 +1,4 @@
-import { compassName, distanceKm, initialBearing, locatePoints, LOCATE_MAX_TRIES, nearestPointOfCountry, pointToward } from "../locateHints";
+import { compassName, distanceKm, initialBearing, locatePoints, LOCATE_MAX_TRIES, nearestPointOfCountry } from "../locateHints";
 import { initialBearing as bearing } from "../locateHints";
 
 describe("Find it scoring", () => {
@@ -41,12 +41,5 @@ describe("distance and direction hints", () => {
   it("falls back to the centroid for microstates", () => {
     const { km } = nearestPointOfCountry("VAT", [12.5, 41.9]);
     expect(km).toBeLessThan(5);
-  });
-
-  it("steps along the shortest route", () => {
-    const ahead = pointToward(paris, madrid, 2)!;
-    expect(distanceKm(paris, ahead)).toBeCloseTo(2 * 111.195, 0);
-    expect(distanceKm(ahead, madrid)).toBeLessThan(distanceKm(paris, madrid));
-    expect(pointToward(paris, paris, 2)).toBeNull();
   });
 });

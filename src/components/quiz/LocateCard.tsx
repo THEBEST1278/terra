@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { COUNTRIES } from "../../data/countries";
 import { useTheme } from "../../theme/ThemeProvider";
 import { fontFamily, DENSE_TEXT_MAX_SCALE } from "../../theme/tokens";
 import { Globe, type GlobeGuess, type GlobeHighlight, type GlobeHit } from "../globe/Globe";
 import { tapFeedback } from "../../utils/haptics";
-import { compassName, distanceKm, initialBearing, LOCATE_MAX_TRIES, locatePoints, nearestPointOfCountry, pointToward } from "../../quiz/locateHints";
+import { compassName, distanceKm, initialBearing, LOCATE_MAX_TRIES, locatePoints, nearestPointOfCountry } from "../../quiz/locateHints";
 import type { AnswerMeta, AnswerResult, Question } from "../../quiz/types";
 import { useT } from "../../i18n/useT";
 
@@ -14,8 +13,6 @@ const COUNTRY_BY_ID = new Map(COUNTRIES.map((c) => [c.id, c]));
 /** The label recorded when the player gives up — never a country name, so it always scores as a miss. */
 export const SKIPPED_LABEL = "(skipped)";
 const OCEAN_LABEL = "(open ocean)";
-/** How far along the route the arrow aims (degrees of arc) — short, so it follows the true shortest path. */
-const ARROW_LOOKAHEAD_DEG = 3;
 /** Ocean taps this close to an earlier miss count as the same guess. */
 const REPEAT_OCEAN_KM = 150;
 
@@ -30,14 +27,13 @@ interface Guess {
   at: [number, number];
   km: number; // to the nearest edge of the target country
   bearing: number; // compass bearing from the tap toward the target
-  toward: [number, number] | null;
 }
 
 
 /**
  * "Find it on the globe": rotate the globe and tap where the country is.
- * Three tries per country; every miss says how far away it is and which way
- * (with an arrow on the globe), and points drop with each wrong try:
+ * Three tries per country; every miss says how far away it is and which way,
+ * and points drop with each wrong try:
  * 3 / 2 / 1, or 0 once the tries run out. Tapping inside the outline — or on
  * the country's marker, which keeps small countries fair — counts.
  */
@@ -98,7 +94,6 @@ export function LocateCard({ question, answered, onSelect }: Props) {
         at: hit.lonLat,
         km: nearest.km,
         bearing: initialBearing(hit.lonLat, nearest.point),
-        toward: pointToward(hit.lonLat, nearest.point, ARROW_LOOKAHEAD_DEG),
       };
       const next = [...tries, guess];
       guessesRef.current = next;
@@ -125,9 +120,8 @@ export function LocateCard({ question, answered, onSelect }: Props) {
   }, [answered, guesses, target.id]);
 
   const globeGuesses = useMemo<GlobeGuess[]>(
-    // The arrow only helps while still searching; after the reveal the answer is lit up.
-    () => guesses.map((g, i) => ({ at: g.at, toward: !answered && i === guesses.length - 1 ? g.toward : null })),
-    [guesses, answered]
+    () => guesses.map((g) => ({ at: g.at })),
+    [guesses]
   );
 
   const triesLeft = LOCATE_MAX_TRIES - guesses.length;
@@ -203,30 +197,9 @@ export function LocateCard({ question, answered, onSelect }: Props) {
             backgroundColor: colors.surfaceRaised,
             borderLeftWidth: 3,
             borderLeftColor: colors.ember,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: space.md,
           }}
         >
-          <View
-            accessible
-            accessibilityLabel={t("locate.directionA11y", { direction })}
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              backgroundColor: colors.background,
-              borderWidth: 1,
-              borderColor: colors.border,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            {/* A compass arrow (north is up); the arrow on the globe shows the same route in place. */}
-            <Ionicons name="arrow-up" size={24} color={colors.accentBright} style={{ transform: [{ rotate: `${last.bearing}deg` }] }} />
-            <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: colors.textMuted, fontSize: 7, position: "absolute", top: 1 }]}>N</Text>
-          </View>
-          <View style={{ flex: 1 }}>
+          <View>
             <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: colors.ember, marginBottom: 2 }]}>
               {t(triesLeft === 1 ? "locate.notQuiteTry" : "locate.notQuiteTries", { left: triesLeft }).toUpperCase()}
             </Text>
