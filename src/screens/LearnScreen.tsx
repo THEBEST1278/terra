@@ -348,6 +348,50 @@ export default function LearnScreen() {
                 </View>
               </Pressable>
             ))}
+            {/* Read a sentence, tap where the language is spoken. Marked Hard: no choices to pick from. */}
+            <Pressable
+              onPress={() => router.push("/guess-language")}
+              accessibilityRole="button"
+              accessibilityLabel={`${t("learn.languageGuess")}, ${t("learn.hard")}: ${t("learn.languageGuessBody")}`}
+            >
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  backgroundColor: colors.surfaceRaised,
+                  borderRadius: radius.md,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  padding: space.md,
+                }}
+              >
+                <View
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 20,
+                    backgroundColor: colors.background,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginRight: space.md,
+                  }}
+                >
+                  <Ionicons name="language-outline" size={19} color={colors.accent} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" }}>
+                    <Text style={[type.body, { color: colors.textPrimary }]}>{t("learn.languageGuess")}</Text>
+                    <View style={{ backgroundColor: colors.ember, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
+                      <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: "#fff", fontSize: 10, letterSpacing: 0.6 }]}>
+                        {t("learn.hard").toUpperCase()}
+                      </Text>
+                    </View>
+                  </View>
+                  <Text style={[type.bodySmall, { color: colors.textMuted, marginTop: 2 }]}>{t("learn.languageGuessBody")}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+              </View>
+            </Pressable>
             {/* States, provinces and territories: a standalone flag game, not part of country mastery. */}
             <Pressable onPress={() => router.push("/regional-flags")} accessibilityRole="button" accessibilityLabel={`${t("learn.regionalFlags")}: ${t("learn.regionalFlagsBody")}`}>
               <View

@@ -35,6 +35,8 @@ for the web build (the `postinstall` script); it's git-ignored.
 | `npm run data` | Regenerate `src/data/countries.ts` and `worldBorders.json` (see *Data*) |
 | `npm run flags` | Regenerate `src/data/flags.ts` (the bundled SVG flags) |
 | `npm run regional-flags` | Regenerate `src/data/regionalFlagImages.ts` after changing `assets/regional-flags` |
+| `node scripts/prepare-languages.mjs` | Regenerate `src/data/languageTexts.ts` from the `udhr` package (see the script's header) |
+| `node scripts/make-icons.mjs` | Redraw the app icon, Android adaptive icon, splash, favicon and web/store icons (see the script's header for its one-off installs) |
 
 CI (`.github/workflows/ci.yml`) runs the typecheck, the tests and a web
 export on every push to `main` and on every pull request.
@@ -120,6 +122,18 @@ How it works on a static host:
   and Romania, Indonesia and Monaco, and so on). Two of the three
   wrong answers come from the same region, so you can't solve questions by
   elimination.
+- **Guess the Language** (marked *Hard*; `src/quiz/languageGuess.ts`): a real
+  sentence in one of 100 languages, written in its own script with no
+  romanization (Arabic, Hebrew, Georgian, Ge'ez, Japanese, Thaana, Tibetan…),
+  and you tap a country where it's spoken. Any such country counts (Arabic
+  from Morocco to Oman). Three tries, scored like Find it; each miss says how
+  far and which way the nearest place it's spoken is, then hints at the
+  script and region. The reveal names the language, where it's spoken and
+  what the sentence means in your language. Rounds are 10 sentences, 6 of
+  them in non-Latin scripts. The sentences are from official translations of
+  the Universal Declaration of Human Rights (Articles 1, 3, 6, 9, 13, 15 and
+  20), generated into `src/data/languageTexts.ts`; a test checks every one is
+  written in its own script.
 - **Regional Flags** (`src/data/regionalFlags.ts`, `src/quiz/regionalFlags.ts`):
   181 flags below the country level, such as Texas, Bavaria, Quebec, Entre Ríos,
   Gibraltar and Guam. Play all of them or one pack: US states (49), Canadian
@@ -159,12 +173,12 @@ How it works on a static host:
   the Learn tab, or open the link.
 - **Travel Route**: get from one country to another by crossing land
   borders, in as few moves as you can. Par is the shortest possible route
-  (breadth-first search over the border graph). Pick a trip:
-  - **Short trips**: 5 routes, 3–6 borders each.
-  - **Long hauls**: 5 routes, 7–11 borders.
-  - **Epic journeys**: 3 routes, 12–16 borders, across continents.
-  - **Plan your own**: pick any start and destination, e.g. Laos to Zimbabwe
-    (12 borders). The longest land trip on Earth is Lesotho to Timor-Leste, at 18.
+  (breadth-first search over the border graph). There's nothing to set up:
+  each round is **5 routes at random distances**, anywhere from 2 to 14
+  borders, all different, with shorter trips likelier than long treks
+  (`PAR_WEIGHTS` in `src/quiz/travelRoute.ts`). No country starts or ends two
+  routes in a round. (The longest land trip on Earth is Lesotho to
+  Timor-Leste, at 18.)
 
   Move by tapping a neighbor on the globe or a chip below it. The globe shows
   your trail, the destination, where you can go next and country names, and
@@ -289,6 +303,7 @@ hand-written and never touched by the generator.
 - **Border geometry**: Natural Earth via [`world-atlas`](https://github.com/topojson/world-atlas) (public domain), simplified to 1:110m. 165 of the 194 countries have outlines at this scale; the 29 smallest (Vatican City, Monaco, Tuvalu and others) appear as markers.
 - **Population**: World Bank, *Population, total* (SP.POP.TOTL), via [`datasets/population`](https://github.com/datasets/population) (ODC-PDDL), 2025 figures; Vatican City uses the Holy See's 2024 estimate, since the World Bank doesn't cover it.
 - **Flags**: [`country-flag-icons`](https://gitlab.com/catamphetamine/country-flag-icons) (MIT), bundled as SVG.
+- **Guess the Language sentences**: official translations of the Universal Declaration of Human Rights (OHCHR), from the Unicode UDHR project via the [`udhr`](https://github.com/wooorm/udhr) package (MIT). A few sentences with typos in the source (Hebrew, Hindi) are left out.
 - **Regional flags**: state, province and region flags from Wikimedia Commons via [`fonttools/region-flags`](https://github.com/fonttools/region-flags) and [`redoper1/flags`](https://github.com/redoper1/flags) (public domain); territory flags from `country-flag-icons` (MIT); Entre Ríos drawn for Terra. Bundled as 360 px WebP; details in `assets/regional-flags/SOURCES.md`.
 - **Country names in other languages**: the translations shipped with `world-countries` (ODbL).
 - **Religious composition**: Pew Research Center, *The Future of World Religions* (2020 estimates), via [`datasets/world-religion-projections`](https://github.com/datasets/world-religion-projections). **CC BY 4.0: attribution is required** wherever this data ships; the app shows it under every religion chart.
@@ -332,6 +347,17 @@ hand-written and never touched by the generator.
 
 ### Regional Flags, and no more food quiz (December 2026)
 
+- New **Guess the Language** mode (marked Hard): read a real sentence in one
+  of 100 languages, in its own script, and tap where it's spoken on the
+  globe.
+- Travel Route has no options any more: every round is 5 routes at random
+  distances (2 to 14 borders). The trip-length picker and "Plan your own
+  trip" are gone.
+- New app icon: the Cartoon globe as a brass desk globe, tilted on its axis,
+  with a pin on the map. Drawn from real coastlines by
+  `scripts/make-icons.mjs`, which writes every size (app, Android adaptive,
+  splash, favicon, web and store icons). The link preview and Play feature
+  graphic use it too.
 - New **Regional Flags** mode: 181 state, province, region and territory
   flags (Texas, Bavaria, Entre Ríos, Gibraltar, Guam and more) in seven packs,
   with a study grid and a list of the flags you missed. Names are translated

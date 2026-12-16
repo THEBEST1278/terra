@@ -8,21 +8,39 @@ import { shuffle, type Rng } from "../utils/random";
  * as few moves as you can. "Par" is the shortest possible route.
  */
 
+/** Routes in a round. */
+export const ROUTES_PER_ROUND = 5;
+
 /**
- * Trip lengths to choose from. Each lists the par of every route in the
- * round, rising as you go. The longest land route on Earth is 18 crossings
- * (Lesotho to Timor-Leste); Laos to Zimbabwe is 12.
+ * How likely each par (border crossings) is when a round picks its routes at
+ * random. Anything from a 2-border hop to a 14-border trek can come up, but
+ * shorter trips are likelier, so a round doesn't turn into a slog. (The
+ * longest land route on Earth is 18 crossings, Lesotho to Timor-Leste.)
  */
-export type TripLength = "short" | "long" | "epic";
-export const TRIP_PARS: Record<TripLength, readonly number[]> = {
-  short: [3, 4, 4, 5, 6],
-  long: [7, 8, 9, 10, 11],
-  epic: [12, 14, 16],
-};
-export const TRIP_LENGTHS: readonly TripLength[] = ["short", "long", "epic"];
-/** The short round (kept for older callers). */
-export const ROUND_PARS = TRIP_PARS.short;
-export const ROUTES_PER_ROUND = ROUND_PARS.length;
+export const PAR_WEIGHTS: ReadonlyMap<number, number> = new Map([
+  [2, 3], [3, 3], [4, 3], [5, 3], [6, 3],
+  [7, 2], [8, 2], [9, 2], [10, 2],
+  [11, 1], [12, 1], [13, 1], [14, 1],
+]);
+
+/** `count` different pars, drawn at random by weight, in the order drawn. */
+export function randomPars(count: number, rng: Rng = Math.random): number[] {
+  const pool = new Map(PAR_WEIGHTS);
+  const pars: number[] = [];
+  while (pars.length < count && pool.size > 0) {
+    const total = Array.from(pool.values()).reduce((a, b) => a + b, 0);
+    let roll = rng() * total;
+    for (const [par, weight] of pool) {
+      roll -= weight;
+      if (roll < 0) {
+        pars.push(par);
+        pool.delete(par);
+        break;
+      }
+    }
+  }
+  return pars;
+}
 
 const byId = new Map(COUNTRIES.map((c) => [c.id, c]));
 
@@ -113,25 +131,15 @@ export function pickRoute(par: number, rng: Rng = Math.random, avoid: ReadonlySe
   return best;
 }
 
-/** A round of routes with rising par, no country used as a start or end twice. */
-export function buildRouteRound(rng: Rng = Math.random, length: TripLength = "short"): Route[] {
+/** A round of routes at random distances, no country used as a start or end twice. */
+export function buildRouteRound(rng: Rng = Math.random): Route[] {
   const used = new Set<string>();
-  return TRIP_PARS[length].map((par) => {
+  return randomPars(ROUTES_PER_ROUND, rng).map((par) => {
     const route = pickRoute(par, rng, used);
     used.add(route.start);
     used.add(route.target);
     return route;
   });
-}
-
-/**
- * A trip you plan yourself. Null when there's no land route between the two
- * (different landmasses, an island, or the same country twice).
- */
-export function customRoute(start: string, target: string): Route | null {
-  if (start === target) return null;
-  const path = shortestPath(start, target);
-  return path ? { start, target, par: path.length - 1 } : null;
 }
 
 /** How far the target is from the country you're in (its centre to the target's nearest edge), and which way. */
