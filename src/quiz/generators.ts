@@ -11,8 +11,8 @@ const byId = new Map(COUNTRIES.map((c) => [c.id, c]));
 
 // ---- Ambiguity guards --------------------------------------------------------
 // A multiple-choice question is only fair if exactly one choice is right. The
-// helpers below keep distractors from being *also* correct (a shared dish, a
-// landmark on a border, a currency the country also uses) or visually
+// helpers below keep distractors from being *also* correct (a landmark on a
+// border, a currency the country also uses) or visually
 // indistinguishable from the answer (near-identical flags at emoji size).
 
 /** Flags that are near-identical at emoji size never appear as each other's distractors. */
@@ -33,39 +33,8 @@ for (const group of FLAG_LOOKALIKE_GROUPS) {
   for (const id of group) flagLookalikes.set(id, new Set(group));
 }
 
-/**
- * Entries too generic to identify a single country ("Fish", "Rice", "Fresh
- * seafood"). They're still shown on country pages, just never used as a quiz
- * prompt.
- */
-const GENERIC_DISHES = new Set(
-  [
-    "Fish",
-    "Rice",
-    "Coconut",
-    "Breadfruit",
-    "Taro",
-    "Plantains",
-    "Dates",
-    "Camel milk",
-    "Imported foods",
-    "Fresh seafood",
-    "Grilled fish",
-    "Grilled bushmeat",
-    "Cassava leaves",
-    "Cassava and plantain",
-    "Breadfruit and taro",
-    "Fish and coconut-based dishes",
-    "Fish and reef seafood",
-    "Fresh Adriatic seafood",
-    "Fresh cocoa and coffee",
-    "Jollof-style rice dishes",
-    "Jollof-style rice & grilled fish",
-  ].map(normalizeName)
-);
-
 /** normalized item name -> ids of every country listing it, so shared items can't make a distractor correct. */
-function indexByName(kind: "food" | "landmarks"): Map<string, Set<string>> {
+function indexByName(kind: "landmarks"): Map<string, Set<string>> {
   const index = new Map<string, Set<string>>();
   for (const [countryId, content] of Object.entries(COUNTRY_CONTENT)) {
     for (const item of content[kind] ?? []) {
@@ -77,12 +46,7 @@ function indexByName(kind: "food" | "landmarks"): Map<string, Set<string>> {
   }
   return index;
 }
-const dishOwners = indexByName("food");
 const landmarkOwners = indexByName("landmarks");
-
-function quizzableDishes(countryId: string) {
-  return (COUNTRY_CONTENT[countryId]?.food ?? []).filter((d) => !GENERIC_DISHES.has(normalizeName(d.name)));
-}
 
 function knownNeighbors(country: Country): Country[] {
   return (country.borders ?? []).map((id) => byId.get(id)).filter((c): c is Country => Boolean(c));
@@ -109,8 +73,6 @@ export function isEligible(category: QuizCategory, countryId: string): boolean {
       return knownNeighbors(c).length > 0;
     case "landmark":
       return (COUNTRY_CONTENT[c.id]?.landmarks?.length ?? 0) > 0;
-    case "food":
-      return quizzableDishes(c.id).length > 0;
   }
 }
 
@@ -304,23 +266,6 @@ function generateLandmark(country: Country, rng: Rng): Question {
   };
 }
 
-function generateFood(country: Country, rng: Rng): Question {
-  const dish = pickRandom(quizzableDishes(country.id), 1, rng)[0];
-  const local = localizedContent(country.id, currentLanguage())?.food?.[(COUNTRY_CONTENT[country.id]?.food ?? []).indexOf(dish)] ?? dish;
-  const owners = dishOwners.get(normalizeName(dish.name)) ?? new Set([country.id]);
-  const candidates = COUNTRIES.filter((c) => !owners.has(c.id));
-  const name = countryName(country);
-  const distractors = pickDistractorLabels(candidates, countryName, new Set([name]), country.region, rng);
-  return {
-    id: `food:${country.id}:${nonce()}`,
-    category: "food",
-    countryId: country.id,
-    promptLabel: t("q.foodPrompt", { dish: local.name }),
-    choices: choicesFrom(name, distractors, rng),
-    explanation: t("q.foodExplain", { dish: local.name, country: name, note: local.note }),
-  };
-}
-
 const GENERATORS: Record<QuizCategory, (c: Country, rng: Rng) => Question> = {
   flag: generateFlag,
   capital: generateCapital,
@@ -329,7 +274,6 @@ const GENERATORS: Record<QuizCategory, (c: Country, rng: Rng) => Question> = {
   currency: generateCurrency,
   neighbor: generateNeighbor,
   landmark: generateLandmark,
-  food: generateFood,
 };
 
 /** Builds one question. Pass a seeded `rng` to make the distractors and choice order reproducible. */

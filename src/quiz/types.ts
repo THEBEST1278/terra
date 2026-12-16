@@ -11,8 +11,7 @@ export type QuizCategory =
   | "locate"
   | "currency"
   | "neighbor"
-  | "landmark"
-  | "food";
+  | "landmark";
 
 export const QUIZ_CATEGORIES: { key: QuizCategory; label: string; icon: string }[] = [
   { key: "flag", label: "Flags", icon: "flag-outline" },
@@ -22,7 +21,6 @@ export const QUIZ_CATEGORIES: { key: QuizCategory; label: string; icon: string }
   { key: "currency", label: "Currencies", icon: "cash-outline" },
   { key: "neighbor", label: "Neighbors", icon: "git-network-outline" },
   { key: "landmark", label: "Landmarks", icon: "camera-outline" },
-  { key: "food", label: "Food", icon: "restaurant-outline" },
 ];
 
 /** A single generated multiple-choice question. */
@@ -57,6 +55,9 @@ export interface AnswerResult {
 export interface AnswerMeta {
   attempts: number;
 }
+
+/** Every category the app still quizzes. Saved progress for a retired one (the old food quiz) is ignored when loaded. */
+export const isQuizCategory = (value: string): value is QuizCategory => QUIZ_CATEGORIES.some((c) => c.key === value);
 
 /** Spaced-repetition record for one (country, category) pair (FSRS; see srs.ts). */
 export interface ProgressRecord {

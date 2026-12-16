@@ -62,7 +62,6 @@ const CATEGORY_EMOJI: Record<QuizCategory, string> = {
   currency: "💱",
   neighbor: "🤝",
   landmark: "🗿",
-  food: "🍲",
 };
 
 export interface DailyAnswer {

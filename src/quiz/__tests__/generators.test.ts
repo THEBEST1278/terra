@@ -2,7 +2,7 @@ import { COUNTRIES } from "../../data/countries";
 import { COUNTRY_CONTENT } from "../../data/countryContent";
 import { ELIGIBLE_POOLS, generateQuestion, isEligible } from "../generators";
 import { normalizeName } from "../../utils/text";
-import { QUIZ_CATEGORIES, type QuizCategory } from "../types";
+import { QUIZ_CATEGORIES, isQuizCategory, type QuizCategory } from "../types";
 
 const byId = new Map(COUNTRIES.map((c) => [c.id, c]));
 const byName = new Map(COUNTRIES.map((c) => [c.name.common, c]));
@@ -64,21 +64,24 @@ describe("answers are unambiguous", () => {
     }
   });
 
-  it("never offers a country that shares the same dish or landmark as a distractor", () => {
-    for (const kind of ["food", "landmark"] as const) {
-      for (const country of ELIGIBLE_POOLS[kind]) {
-        for (let run = 0; run < RUNS; run++) {
-          const q = generateQuestion(kind, country.id);
-          const itemName = kind === "food" ? q.promptLabel.replace(/ is a dish from which country\?$/, "") : q.promptLabel.replace(/^Which country is home to (.*)\?$/, "$1");
-          for (const choice of q.choices) {
-            if (choice.correct) continue;
-            const other = byName.get(choice.label)!;
-            const items = (kind === "food" ? COUNTRY_CONTENT[other.id]?.food : COUNTRY_CONTENT[other.id]?.landmarks) ?? [];
-            expect(items.map((i) => normalizeName(i.name))).not.toContain(normalizeName(itemName));
-          }
+  it("never offers a country that shares the same landmark as a distractor", () => {
+    for (const country of ELIGIBLE_POOLS.landmark) {
+      for (let run = 0; run < RUNS; run++) {
+        const q = generateQuestion("landmark", country.id);
+        const itemName = q.promptLabel.replace(/^Which country is home to (.*)\?$/, "$1");
+        for (const choice of q.choices) {
+          if (choice.correct) continue;
+          const other = byName.get(choice.label)!;
+          const items = COUNTRY_CONTENT[other.id]?.landmarks ?? [];
+          expect(items.map((i) => normalizeName(i.name))).not.toContain(normalizeName(itemName));
         }
       }
     }
+  });
+
+  it("has no food quiz (dishes stay on country pages only)", () => {
+    expect(QUIZ_CATEGORIES.map((c) => c.key)).not.toContain("food");
+    expect(isQuizCategory("food")).toBe(false);
   });
 
   it("never uses near-identical flags as distractors", () => {
@@ -94,15 +97,6 @@ describe("answers are unambiguous", () => {
     }
   });
 
-  it("doesn't quiz on dishes too generic to identify a country", () => {
-    for (let run = 0; run < 20; run++) {
-      for (const id of ["HRV", "MDG", "TUV"]) {
-        if (!isEligible("food", id)) continue;
-        const prompt = generateQuestion("food", id).promptLabel;
-        expect(prompt).not.toMatch(/^(Fresh seafood|Rice|Fish|Breadfruit) is a dish/);
-      }
-    }
-  });
 });
 
 describe("eligibility", () => {

@@ -11,12 +11,12 @@ describe("mastery", () => {
     const m = computeMastery("FRA", []);
     expect(m.score).toBe(0);
     expect(m.level).toBe("explorer");
-    expect(m.categoriesAvailable).toBe(8);
+    expect(m.categoriesAvailable).toBe(7);
   });
 
   it("requires breadth: one perfect category isn't mastery", () => {
     const m = computeMastery("FRA", [record("FRA", "flag", MAX_BOX)]);
-    expect(m.score).toBe(Math.round(100 / 8));
+    expect(m.score).toBe(Math.round(100 / 7));
   });
 
   it("lets an island nation reach Legend (no neighbor category to block it)", () => {

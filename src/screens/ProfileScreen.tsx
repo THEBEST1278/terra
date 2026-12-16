@@ -63,7 +63,8 @@ export default function ProfileScreen() {
           if (cancelled) return;
           setFriends(savedFriends);
           setStats(s);
-          setUnlocked(new Map(list.map((u) => [u.achievementId, u])));
+          // Only achievements that still exist (World Foodie went with the food quiz).
+          setUnlocked(new Map(list.filter((u) => ACHIEVEMENTS.some((a) => a.id === u.achievementId)).map((u) => [u.achievementId, u])));
           setStamps(passport);
         })
         .catch((err) => {

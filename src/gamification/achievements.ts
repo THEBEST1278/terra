@@ -25,7 +25,6 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "currency_collector_25", title: "Currency Collector", description: "Master 25 currencies", icon: "cash", tier: "silver" },
   { id: "good_neighbor_25", title: "Good Neighbor", description: "Master 25 neighbor questions", icon: "git-network", tier: "silver" },
   { id: "landmark_hunter_25", title: "Landmark Hunter", description: "Master 25 landmarks", icon: "camera", tier: "silver" },
-  { id: "world_foodie_25", title: "World Foodie", description: "Master 25 food questions", icon: "restaurant", tier: "silver" },
 
   // Regional
   { id: "africa_expert", title: "African Explorer", description: "Strong average mastery across Africa", icon: "earth", tier: "gold" },
@@ -126,7 +125,6 @@ export function evaluateAchievements(ctx: AchievementContext): Set<string> {
   if (boxMasteredCount(progressRecords, "currency") >= 25) unlocked.add("currency_collector_25");
   if (boxMasteredCount(progressRecords, "neighbor") >= 25) unlocked.add("good_neighbor_25");
   if (boxMasteredCount(progressRecords, "landmark") >= 25) unlocked.add("landmark_hunter_25");
-  if (boxMasteredCount(progressRecords, "food") >= 25) unlocked.add("world_foodie_25");
 
   for (const [achievementId, region] of Object.entries(REGION_ACHIEVEMENT)) {
     const breakdown = stats.continents.find((c) => c.region === region);

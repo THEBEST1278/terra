@@ -91,7 +91,6 @@ export const en = {
   "category.currency": "Currencies",
   "category.neighbor": "Neighbors",
   "category.landmark": "Landmarks",
-  "category.food": "Food",
   "mastery.explorer": "Explorer",
   "mastery.traveler": "Traveler",
   "mastery.researcher": "Researcher",
@@ -121,8 +120,6 @@ export const en = {
   "q.neighborExplain": "{neighbor} borders {country}.",
   "q.landmarkPrompt": "Which country is home to {landmark}?",
   "q.landmarkExplain": "{landmark} is in {country}. {note}",
-  "q.foodPrompt": "{dish} is a dish from which country?",
-  "q.foodExplain": "{dish} is from {country}. {note}",
 
   // ---- World subregions -----------------------------------------------------------
   "subregion.Eastern Africa": "Eastern Africa",

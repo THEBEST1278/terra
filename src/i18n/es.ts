@@ -89,7 +89,6 @@ export const es: Record<TranslationKey, string> = {
   "category.currency": "Monedas",
   "category.neighbor": "Vecinos",
   "category.landmark": "Monumentos",
-  "category.food": "Comida",
   "mastery.explorer": "Explorador",
   "mastery.traveler": "Viajero",
   "mastery.researcher": "Investigador",
@@ -119,8 +118,6 @@ export const es: Record<TranslationKey, string> = {
   "q.neighborExplain": "{neighbor} limita con {country}.",
   "q.landmarkPrompt": "¿En qué país está {landmark}?",
   "q.landmarkExplain": "{landmark} está en {country}. {note}",
-  "q.foodPrompt": "¿De qué país es el plato {dish}?",
-  "q.foodExplain": "{dish} es de {country}. {note}",
 
   // ---- World subregions -----------------------------------------------------------
   "subregion.Eastern Africa": "África Oriental",
