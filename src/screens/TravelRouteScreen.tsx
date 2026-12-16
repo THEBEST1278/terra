@@ -4,7 +4,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { GradientBackground, PrimaryButton } from "../components/ui/Primitives";
 import { Flag } from "../components/ui/Flag";
-import { Globe, type GlobeHighlight, type GlobeHit } from "../components/globe/Globe";
+import type { GlobeHighlight, GlobeHit } from "../components/globe/Globe";
+import { GlobeStage, StageCard, useStageChrome } from "../components/globe/GlobeStage";
 import { RewardsCard } from "../components/gamification/RewardsCard";
 import { useTheme } from "../theme/ThemeProvider";
 import { DENSE_TEXT_MAX_SCALE, fontFamily } from "../theme/tokens";
@@ -63,9 +64,8 @@ function TravelRouteGame({ round, onPlayAgain }: { round: Route[]; onPlayAgain: 
   const { colors, type, space, radius } = useTheme();
   const t = useT();
   const goBack = useSafeBack();
-  const { width, height } = useWindowDimensions();
-  const globeSize = Math.min(width - space.lg * 2, height * 0.4, 440);
-  const globeHeight = Math.min(globeSize + space.lg, height * 0.42);
+  const { height } = useWindowDimensions();
+  const chrome = useStageChrome();
 
   const [index, setIndex] = useState(0);
   const [state, setState] = useState<RouteState>(() => startRoute(round[0]));
@@ -201,12 +201,17 @@ function TravelRouteGame({ round, onPlayAgain }: { round: Route[]; onPlayAgain: 
           })
         : t("route.start", { country: name(here), target: name(route.target) });
 
-  return (
-    <GradientBackground>
-      <SafeAreaView style={{ flex: 1 }}>
+  const top = (
+    <>
         <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: space.lg, paddingTop: space.sm }}>
-          <Pressable onPress={goBack} hitSlop={12} accessibilityRole="button" accessibilityLabel={t("route.quit")}>
-            <Ionicons name="close" size={26} color={colors.textPrimary} />
+          <Pressable
+            onPress={goBack}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={t("route.quit")}
+            style={[chrome, { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" }]}
+          >
+            <Ionicons name="close" size={22} color={colors.textPrimary} />
           </Pressable>
           <Text
             maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE}
@@ -223,7 +228,7 @@ function TravelRouteGame({ round, onPlayAgain }: { round: Route[]; onPlayAgain: 
         <View
           accessible
           accessibilityLabel={t("route.a11ySummary", { from: name(route.start), to: name(route.target), par: route.par, moves: movesMade(state) })}
-          style={{ marginHorizontal: space.lg, marginTop: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.border }}
+          style={{ marginHorizontal: space.lg, marginTop: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: `${colors.surface}F2`, borderWidth: 1, borderColor: colors.border }}
         >
           <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 }}>
             <Flag cca2={COUNTRY_BY_ID.get(route.start)?.cca2 ?? ""} width={24} />
@@ -248,27 +253,21 @@ function TravelRouteGame({ round, onPlayAgain }: { round: Route[]; onPlayAgain: 
           )}
         </View>
 
-        <View style={{ alignItems: "center", marginTop: space.xs }}>
-          <Globe
-            size={globeSize}
-            width={width}
-            height={globeHeight}
-            highlights={highlights}
-            flyToCountryId={playing ? here : route.target}
-            onTap={onGlobeTap}
-            showLabels
-          />
-        </View>
-
+    </>
+  );
+  const bottom = (
+    <View pointerEvents="box-none" style={{ paddingBottom: space.md }}>
         {status && (
-          <Text accessibilityLiveRegion="polite" style={[type.bodySmall, { color: colors.textSecondary, textAlign: "center", marginHorizontal: space.lg }]}>
-            {status}
-          </Text>
+          <View style={[chrome, { alignSelf: "center", borderRadius: radius.md, paddingVertical: 6, paddingHorizontal: space.md, marginHorizontal: space.lg }]}>
+            <Text accessibilityLiveRegion="polite" style={[type.bodySmall, { color: colors.textSecondary, textAlign: "center" }]}>
+              {status}
+            </Text>
+          </View>
         )}
 
         {playing ? (
-          <View style={{ flex: 1, justifyContent: "flex-end", paddingBottom: space.md }}>
-            <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, { color: colors.textMuted, marginHorizontal: space.lg, marginBottom: 6 }]}>
+          <View pointerEvents="box-none" style={{ paddingTop: space.sm }}>
+            <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[type.label, chrome, { color: colors.textMuted, marginHorizontal: space.lg, marginBottom: 6, alignSelf: "flex-start", borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 3 }]}>
               {t("route.neighborsOf", { country: name(here) }).toUpperCase()}
             </Text>
             <ScrollView
@@ -304,12 +303,17 @@ function TravelRouteGame({ round, onPlayAgain }: { round: Route[]; onPlayAgain: 
                 );
               })}
             </ScrollView>
-            <Pressable onPress={surrender} accessibilityRole="button" style={{ alignSelf: "center", marginTop: space.md, padding: space.xs }}>
-              <Text style={[type.bodySmall, { color: colors.textMuted, textDecorationLine: "underline" }]}>{t("route.giveUp")}</Text>
+            <Pressable
+              onPress={surrender}
+              accessibilityRole="button"
+              style={[chrome, { alignSelf: "center", marginTop: space.sm, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: space.md }]}
+            >
+              <Text style={[type.bodySmall, { color: colors.textMuted }]}>{t("route.giveUp")}</Text>
             </Pressable>
           </View>
         ) : (
-          <ScrollView contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.lg }}>
+          <StageCard style={{ padding: 0, marginTop: space.sm }}>
+          <ScrollView style={{ maxHeight: height * 0.42 }} contentContainerStyle={{ padding: space.md }}>
             <View accessibilityLiveRegion="polite" style={{ alignItems: "center", marginTop: space.sm }}>
               <Text style={[type.title, { color: colors.textPrimary, fontSize: 22, textAlign: "center" }]}>
                 {state.status === "arrived"
@@ -336,8 +340,16 @@ function TravelRouteGame({ round, onPlayAgain }: { round: Route[]; onPlayAgain: 
               style={{ marginTop: space.md }}
             />
           </ScrollView>
+          </StageCard>
         )}
-      </SafeAreaView>
-    </GradientBackground>
+    </View>
+  );
+
+  return (
+    <GlobeStage
+      globe={{ highlights, flyToCountryId: playing ? here : route.target, onTap: onGlobeTap, showLabels: true }}
+      top={top}
+      bottom={bottom}
+    />
   );
 }

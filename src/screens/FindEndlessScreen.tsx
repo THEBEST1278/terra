@@ -69,9 +69,8 @@ export default function FindEndlessScreen() {
     );
   }
 
-  return (
-    <GradientBackground>
-      <SafeAreaView style={{ flex: 1 }}>
+  const headerBar = (
+    <>
         <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: space.lg, paddingTop: space.sm }}>
           <Pressable onPress={end} hitSlop={12} accessibilityRole="button" accessibilityLabel={t("endless.end")}>
             <Ionicons name="close" size={26} color={colors.textPrimary} />
@@ -93,21 +92,34 @@ export default function FindEndlessScreen() {
           <Stat label={t("endless.statBest")} value={game.bestEver} />
         </View>
 
-        {game.question ? (
-          <View style={{ flex: 1, paddingTop: space.sm }}>
-            <LocateCard question={game.question} answered={game.answered} onSelect={game.submit} />
-          </View>
-        ) : (
-          <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-            <Text style={[type.body, { color: colors.textMuted }]}>{t("endless.loading")}</Text>
-          </View>
-        )}
+    </>
+  );
 
-        {game.answered && (
-          <View style={{ paddingHorizontal: space.lg, paddingBottom: space.md }}>
-            <PrimaryButton label={t("endless.next")} onPress={game.next} />
-          </View>
-        )}
+  if (game.question) {
+    return (
+      <LocateCard
+        question={game.question}
+        answered={game.answered}
+        onSelect={game.submit}
+        header={headerBar}
+        footer={
+          game.answered && (
+            <View style={{ paddingHorizontal: space.lg }}>
+              <PrimaryButton label={t("endless.next")} onPress={game.next} />
+            </View>
+          )
+        }
+      />
+    );
+  }
+
+  return (
+    <GradientBackground>
+      <SafeAreaView style={{ flex: 1 }}>
+        {headerBar}
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+          <Text style={[type.body, { color: colors.textMuted }]}>{t("endless.loading")}</Text>
+        </View>
       </SafeAreaView>
     </GradientBackground>
   );

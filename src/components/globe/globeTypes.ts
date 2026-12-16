@@ -50,4 +50,14 @@ export interface GlobeProps {
    * Defaults to on for exploring and off in tap games, where they'd give answers away.
    */
   showLabels?: boolean;
+  /**
+   * Full-screen mode: the globe hangs in space (stars, atmosphere, shading)
+   * and zooms out past the view's edges instead of into a round window. Give
+   * it the whole screen and float the game's cards on top.
+   */
+  immersive?: boolean;
+  /** Where the globe's center sits, from the top of the view (default: the middle). Changes glide. */
+  centerY?: number;
+  /** With `flyToCountryId`: zoom in close on the country, and back out when it's cleared. */
+  zoomToCountry?: boolean;
 }

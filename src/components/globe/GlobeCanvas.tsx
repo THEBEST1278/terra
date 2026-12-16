@@ -58,6 +58,13 @@ const MIN_ZOOM = 0.7;
 const MAX_ZOOM = 12;
 const INITIAL_ROTATION = { lambda: -20, phi: -12 };
 const FLY_MS = 650;
+/** The game camera's swoop in to an answer and back out. */
+const CAMERA_MS = 1100;
+/** A close-up makes the country about this share of the screen across… */
+const CLOSE_UP_FRACTION = 0.22;
+/** …but never zooms in deeper than this. */
+const CLOSE_UP_MAX_ZOOM = 9;
+const COUNTRY_INDEX = new Map(COUNTRIES.map((c, i) => [c.id, i]));
 /** Friction for the spin that continues after a flick (closer to 1 = longer glide). */
 const FLICK_DECELERATION = 0.994;
 /** The globe stays round: zoomed in, it is seen through a circular window this far inside the view. */
@@ -105,7 +112,33 @@ interface FrameStyle {
   /** Wrong-guess dots as flat unit vectors. */
   guessXYZ: number[];
   guessColor: number;
+  /** Full-screen mode: the globe hangs in space (background, stars, atmosphere, shading) and is never clipped to a window. */
+  immersive: boolean;
+  spaceTop: number;
+  spaceBottom: number;
+  /** Star color, or 0 for no stars (light backgrounds). */
+  starColor: number;
+  atmosphere: number;
 }
+
+/** A fixed field of stars (x, y in 0–1 of the view, radius, alpha), the same every time. */
+const STARS: number[] = (() => {
+  let seed = 0x2f6b9a1d;
+  const rand = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let r = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+  const out: number[] = [];
+  for (let i = 0; i < 170; i++) {
+    const big = rand() < 0.08;
+    out.push(rand(), rand(), big ? 1.1 + rand() * 0.5 : 0.45 + rand() * 0.5, big ? 0.7 : 0.18 + rand() * 0.45);
+  }
+  return out;
+})();
+/** How far the stars drift per degree the globe turns (px), for a little depth. */
+const STAR_PARALLAX = 0.35;
 
 /** Relative luminance (0 = black, 1 = white) of a "#RRGGBB" color. */
 function luminance(hex: string): number {
@@ -212,11 +245,10 @@ function lensRadius(width: number, height: number): number {
 }
 
 /** Draws one frame of the globe. Runs on the UI thread (a worklet), so dragging never re-renders React. */
-function drawGlobe(canvas: SkCanvas, lambdaDeg: number, phiDeg: number, zoom: number, s: FrameStyle) {
+function drawGlobe(canvas: SkCanvas, lambdaDeg: number, phiDeg: number, zoom: number, cy: number, s: FrameStyle) {
   "worklet";
   const R = s.radius * zoom;
   const cx = s.width / 2;
-  const cy = s.height / 2;
   const lam = lambdaDeg * DEG2RAD;
   const ph = phiDeg * DEG2RAD;
   const cosL = Math.cos(lam);
@@ -230,8 +262,9 @@ function drawGlobe(canvas: SkCanvas, lambdaDeg: number, phiDeg: number, zoom: nu
   const vz = cosP * cosL;
 
   // Zoomed in past the view, the globe is seen through a round window instead of a box.
-  const lensR = lensRadius(s.width, s.height);
-  const clipped = R * (s.glowColor !== 0 ? 1.09 : 1) > lensR;
+  // (Full screen, the view's own edges are the window.)
+  const lensR = s.immersive ? Infinity : lensRadius(s.width, s.height);
+  const clipped = !s.immersive && R * (s.glowColor !== 0 ? 1.09 : 1) > lensR;
   // What's visible of the globe: its own disc, or the window when that's smaller.
   const discR = Math.min(R, lensR);
 
@@ -250,8 +283,44 @@ function drawGlobe(canvas: SkCanvas, lambdaDeg: number, phiDeg: number, zoom: nu
     canvas.clipPath(lens.detach(), ClipOp.Intersect, true);
   }
 
+  // Space: a deep gradient and a field of stars that drift a little as the globe turns.
+  if (s.immersive) {
+    fill.setShader(
+      Skia.Shader.MakeLinearGradient({ x: 0, y: 0 }, { x: 0, y: s.height }, [Skia.Color(s.spaceTop), Skia.Color(s.spaceBottom)], [0, 1], TileMode.Clamp)
+    );
+    canvas.drawRect(Skia.XYWHRect(0, 0, s.width, s.height), fill);
+    fill.setShader(null);
+    if (s.starColor !== 0 && R < Math.hypot(s.width, s.height)) {
+      const shiftX = lambdaDeg * STAR_PARALLAX;
+      const shiftY = phiDeg * STAR_PARALLAX;
+      fill.setColor(Skia.Color(s.starColor));
+      for (let i = 0; i < STARS.length; i += 4) {
+        const sx = ((((STARS[i] * s.width + shiftX) % s.width) + s.width) % s.width);
+        const sy = ((((STARS[i + 1] * s.height + shiftY) % s.height) + s.height) % s.height);
+        fill.setAlphaf(STARS[i + 3]);
+        canvas.drawCircle(sx, sy, STARS[i + 2], fill);
+      }
+      fill.setAlphaf(1);
+    }
+    // Atmosphere: light scattered around the rim, fading out into space.
+    const airR = R * 1.16;
+    fill.setShader(
+      Skia.Shader.MakeRadialGradient(
+        { x: cx, y: cy },
+        airR,
+        [Skia.Color(s.atmosphere & 0x00ffffff), Skia.Color(s.atmosphere), Skia.Color(s.atmosphere & 0x00ffffff)],
+        [0.8, 1 / 1.16, 1],
+        TileMode.Clamp
+      )
+    );
+    fill.setAlphaf(0.55);
+    canvas.drawCircle(cx, cy, airR, fill);
+    fill.setAlphaf(1);
+    fill.setShader(null);
+  }
+
   // Atmosphere: a soft halo just outside the globe (some styles only).
-  if (s.glowColor !== 0) {
+  if (s.glowColor !== 0 && !s.immersive) {
     const glowR = R * 1.09;
     fill.setShader(
       Skia.Shader.MakeRadialGradient(
@@ -391,6 +460,25 @@ function drawGlobe(canvas: SkCanvas, lambdaDeg: number, phiDeg: number, zoom: nu
   stroke.setStrokeWidth(1.25);
   canvas.drawPath(rings.detach(), stroke);
 
+  // A real ball: darker toward the edge, where the surface turns away.
+  if (s.immersive) {
+    fill.setShader(
+      Skia.Shader.MakeRadialGradient(
+        { x: cx - 0.12 * R, y: cy - 0.16 * R },
+        R * 1.12,
+        [Skia.Color(0x00000000), Skia.Color(0x00000000), Skia.Color(0x73000000)],
+        [0, 0.62, 1],
+        TileMode.Clamp
+      )
+    );
+    canvas.drawCircle(cx, cy, R, fill);
+    fill.setShader(null);
+    stroke.setColor(Skia.Color(s.atmosphere));
+    stroke.setAlphaf(0.55);
+    stroke.setStrokeWidth(1);
+    canvas.drawCircle(cx, cy, R, stroke);
+  }
+
   // Country names, biggest countries first. A name appears once it fits
   // inside its country at the current zoom, and never on top of another one.
   const font = s.labelFont;
@@ -494,6 +582,9 @@ export default function GlobeCanvas({
   onSelectCountry,
   onTap,
   showLabels,
+  immersive = false,
+  centerY,
+  zoomToCountry = false,
 }: GlobeProps) {
   const { colors } = useTheme();
   const t = useT();
@@ -512,7 +603,9 @@ export default function GlobeCanvas({
   const width = widthProp ?? size;
   const height = heightProp ?? size;
   const cx = width / 2;
-  const cy = height / 2;
+  // The globe's center can sit anywhere up and down the view (between floating cards), and glides when it moves.
+  const cyTarget = centerY ?? height / 2;
+  const cy = useSharedValue(cyTarget);
 
   // Honor the system "Reduce Motion" setting: jump instead of flying, and no glide after a flick.
   const reduceMotion = useReducedMotion();
@@ -520,6 +613,10 @@ export default function GlobeCanvas({
   useEffect(() => {
     reduceMotionSV.value = reduceMotion;
   }, [reduceMotion, reduceMotionSV]);
+
+  useEffect(() => {
+    cy.value = reduceMotion ? cyTarget : withTiming(cyTarget, { duration: 380, easing: Easing.out(Easing.cubic) });
+  }, [cy, cyTarget, reduceMotion]);
 
   const lambda = useSharedValue(INITIAL_ROTATION.lambda);
   const phi = useSharedValue(INITIAL_ROTATION.phi);
@@ -585,9 +682,15 @@ export default function GlobeCanvas({
 
     const guessXYZ = (guesses ?? []).flatMap((g) => lonLatToXYZ(g.at));
 
+    const darkPage = luminance(colors.background) < 0.3;
     return {
       guessXYZ,
       guessColor: hexToArgb(colors.ember),
+      immersive,
+      spaceTop: hexToArgb(darkPage ? "#0C1724" : colors.background),
+      spaceBottom: hexToArgb(darkPage ? "#03070C" : colors.backgroundDeep),
+      starColor: darkPage ? hexToArgb("#F3ECDA") : 0,
+      atmosphere: hexToArgb(globeTheme?.glow ?? (darkPage ? "#6FA8C8" : "#8FB4C8")),
       width,
       height,
       radius,
@@ -595,8 +698,9 @@ export default function GlobeCanvas({
         ? [hexToArgb(globeTheme.ocean[0]), hexToArgb(globeTheme.ocean[1]), hexToArgb(globeTheme.ocean[2])]
         : [hexToArgb(colors.globeHighlight), hexToArgb(colors.globeBase), hexToArgb(colors.globeEdge)],
       accent: hexToArgb(globeTheme?.outline ?? colors.accent),
-      landColor: hexToArgb(globeTheme?.land ?? colors.background),
-      landAlpha: globeTheme?.land ? globeTheme.landAlpha ?? 0.9 : 0,
+      // Classic draws land as outlines only; full screen it gets a solid fill, so continents read as land.
+      landColor: hexToArgb(globeTheme?.land ?? colors.globeHighlight),
+      landAlpha: globeTheme?.land ? globeTheme.landAlpha ?? 0.9 : immersive ? 0.6 : 0,
       borderWidth: globeTheme?.borderWidth ?? 0.75,
       extrudeColor: globeTheme?.extrude ? hexToArgb(globeTheme.extrude) : 0,
       glowColor: globeTheme?.glow ? hexToArgb(globeTheme.glow) : 0,
@@ -613,29 +717,43 @@ export default function GlobeCanvas({
       labelColor,
       labelHalo,
     };
-  }, [colors, globeTheme, layer, masteryByCca3, highlights, guesses, focusedCountryId, width, height, radius, labels]);
+  }, [colors, globeTheme, layer, masteryByCca3, highlights, guesses, focusedCountryId, width, height, radius, labels, immersive]);
 
   const picture = useDerivedValue(
-    () => createPicture((canvas) => drawGlobe(canvas, lambda.value, phi.value, zoom.value, style), { width, height }),
+    () => createPicture((canvas) => drawGlobe(canvas, lambda.value, phi.value, zoom.value, cy.value, style), { width, height }),
     [style, width, height]
   );
 
   // ---- Fly-to ----
   const flyTo = useCallback(
-    (cca3: string) => {
+    (cca3: string, closeUp = false) => {
       const country = COUNTRY_BY_ID.get(cca3);
       if (!country) return;
       const target = rotationToCenter(country.latlng[0], country.latlng[1]);
-      const timing = { duration: reduceMotion ? 0 : FLY_MS, easing: Easing.out(Easing.cubic) };
+      const timing = { duration: reduceMotion ? 0 : closeUp ? CAMERA_MS : FLY_MS, easing: Easing.inOut(Easing.cubic) };
       lambda.value = withTiming(nearestAngle(lambda.value, target.lambda), timing);
       phi.value = withTiming(target.phi, timing);
+      if (closeUp) {
+        // Close enough that the country fills a good part of the screen (microstates get the deepest zoom).
+        const angle = Math.max(LABEL_SIZE[COUNTRY_INDEX.get(cca3) ?? 0] ?? 0, 0.012);
+        const goal = (CLOSE_UP_FRACTION * Math.min(width, height)) / (radius * Math.sin(Math.min(angle, 1.2)));
+        zoom.value = withTiming(Math.max(1, Math.min(CLOSE_UP_MAX_ZOOM, goal)), timing);
+      }
     },
-    [lambda, phi, reduceMotion]
+    [lambda, phi, zoom, reduceMotion, width, height, radius]
   );
 
+  // Game camera: zoom in on the answer, then back out to the whole globe for the next question.
+  const closedUp = useRef(false);
   useEffect(() => {
-    if (flyToCountryId) flyTo(flyToCountryId);
-  }, [flyToCountryId, flyTo]);
+    if (flyToCountryId) {
+      flyTo(flyToCountryId, zoomToCountry);
+      closedUp.current = zoomToCountry;
+    } else if (closedUp.current) {
+      closedUp.current = false;
+      zoom.value = withTiming(1, { duration: reduceMotion ? 0 : CAMERA_MS, easing: Easing.inOut(Easing.cubic) });
+    }
+  }, [flyToCountryId, flyTo, zoomToCountry, zoom, reduceMotion]);
 
   // ---- Taps (resolved on the JS thread; only happens once per tap) ----
   const onTapRef = useRef(onTap);
@@ -651,10 +769,11 @@ export default function GlobeCanvas({
   );
 
   const handleTap = useCallback(
-    (x: number, y: number, l: number, p: number, z: number) => {
+    (x: number, y: number, l: number, p: number, z: number, centerYNow: number) => {
       // Outside the round window (or the globe itself) there's nothing to tap.
-      if (Math.hypot(x - cx, y - cy) > Math.min(radius * z + 12, lensRadius(width, height))) return;
-      const hit = hitTest(x, y, { rotation: { lambda: l, phi: p }, radius: radius * z, cx, cy });
+      const windowR = immersive ? Infinity : lensRadius(width, height);
+      if (Math.hypot(x - cx, y - centerYNow) > Math.min(radius * z + 12, windowR)) return;
+      const hit = hitTest(x, y, { rotation: { lambda: l, phi: p }, radius: radius * z, cx, cy: centerYNow });
       if (onTapRef.current) {
         onTapRef.current(hit);
         return;
@@ -666,7 +785,7 @@ export default function GlobeCanvas({
       if (selectTimer.current) clearTimeout(selectTimer.current);
       selectTimer.current = setTimeout(() => onSelectRef.current?.(id), 380);
     },
-    [radius, cx, cy, width, height, flyTo]
+    [radius, cx, width, height, immersive, flyTo]
   );
 
   // ---- Gestures (callbacks are UI-thread worklets) ----
@@ -691,16 +810,17 @@ export default function GlobeCanvas({
       // Touching the globe stops any glide or fly-to, and grabs the point under the finger.
       cancelAnimation(lambda);
       cancelAnimation(phi);
+      cancelAnimation(zoom);
       pinchedThisTouch.value = false;
       panPointers.value = e.numberOfPointers;
       const R = radius * zoom.value;
-      dragAnchor.value = screenToSphere((e.x - cx) / R, (e.y - cy) / R, lambda.value, phi.value);
+      dragAnchor.value = screenToSphere((e.x - cx) / R, (e.y - cy.value) / R, lambda.value, phi.value);
     },
     onUpdate: (e) => {
       "worklet";
       const R = radius * zoom.value;
       const u = (e.x - cx) / R;
-      const v = (e.y - cy) / R;
+      const v = (e.y - cy.value) / R;
       if (pinching.value || e.numberOfPointers !== 1 || panPointers.value !== 1) {
         // The pinch is in charge; keep the anchor fresh for when one finger is left.
         panPointers.value = e.numberOfPointers;
@@ -738,18 +858,20 @@ export default function GlobeCanvas({
   const grabPinch = (focalX: number, focalY: number) => {
     "worklet";
     const R = radius * zoom.value;
-    pinchAnchor.value = screenToSphere((focalX - cx) / R, (focalY - cy) / R, lambda.value, phi.value);
+    pinchAnchor.value = screenToSphere((focalX - cx) / R, (focalY - cy.value) / R, lambda.value, phi.value);
   };
   const pinch = usePinchGesture({
     onBegin: () => {
       "worklet";
       cancelAnimation(lambda);
       cancelAnimation(phi);
+      cancelAnimation(zoom);
     },
     onActivate: (e) => {
       "worklet";
       cancelAnimation(lambda);
       cancelAnimation(phi);
+      cancelAnimation(zoom);
       pinching.value = true;
       pinchedThisTouch.value = true;
       lastScale.value = e.scale;
@@ -778,7 +900,7 @@ export default function GlobeCanvas({
         return;
       }
       const R = radius * zoom.value;
-      const rot = solveAnchorRotation(grabbed, (e.focalX - cx) / R, (e.focalY - cy) / R, lambda.value, phi.value);
+      const rot = solveAnchorRotation(grabbed, (e.focalX - cx) / R, (e.focalY - cy.value) / R, lambda.value, phi.value);
       if (rot) {
         lambda.value = rot[0];
         phi.value = rot[1];
@@ -800,7 +922,7 @@ export default function GlobeCanvas({
       "worklet";
       // Lifting the fingers after a pinch or two-finger drag isn't a guess.
       if (multiTouch.value || pinchedThisTouch.value) return;
-      scheduleOnRN(handleTap, e.x, e.y, lambda.value, phi.value, zoom.value);
+      scheduleOnRN(handleTap, e.x, e.y, lambda.value, phi.value, zoom.value, cy.value);
     },
   });
   const gesture = useSimultaneousGestures(useCompetingGestures(tap, pan), pinch);

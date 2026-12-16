@@ -347,9 +347,12 @@ hand-written and never touched by the generator.
 
 ### Regional Flags, and no more food quiz (December 2026)
 
-- The globe stays round when you zoom in: the map is seen through a round
-  window with a shaded rim, instead of filling a box with fuzzy edges. Taps
-  outside the window do nothing.
+- The globe is the whole screen now, on the Globe tab and in Find it,
+  Challenges, Guess the Language and Travel Route. It hangs in space (stars
+  that drift as it turns, an atmosphere glow, shading toward the edge), zooms
+  in until the map fills the screen, and the game's cards float on top. In
+  the games, the camera swoops in on the answer and back out for the next
+  question. With the Classic style, land now has a soft fill.
 - Steadier zooming: a finger landing or lifting mid-pinch no longer makes the
   globe jump, pinching back out after hitting the zoom limit responds right
   away, and letting go after a pinch never sends the globe spinning.
