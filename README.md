@@ -35,6 +35,7 @@ for the web build (the `postinstall` script); it's git-ignored.
 | `npm run data` | Regenerate `src/data/countries.ts` and `worldBorders.json` (see *Data*) |
 | `npm run flags` | Regenerate `src/data/flags.ts` (the bundled SVG flags) |
 | `npm run regional-flags` | Regenerate `src/data/regionalFlagImages.ts` after changing `assets/regional-flags` |
+| `node scripts/make-icons.mjs` | Redraw the app icon, Android adaptive icon, splash, favicon and web/store icons (see the script's header for its one-off installs) |
 
 CI (`.github/workflows/ci.yml`) runs the typecheck, the tests and a web
 export on every push to `main` and on every pull request.
@@ -332,6 +333,11 @@ hand-written and never touched by the generator.
 
 ### Regional Flags, and no more food quiz (December 2026)
 
+- New app icon: the Cartoon globe as a brass desk globe, tilted on its axis,
+  with a pin on the map. Drawn from real coastlines by
+  `scripts/make-icons.mjs`, which writes every size (app, Android adaptive,
+  splash, favicon, web and store icons). The link preview and Play feature
+  graphic use it too.
 - New **Regional Flags** mode: 181 state, province, region and territory
   flags (Texas, Bavaria, Entre Ríos, Gibraltar, Guam and more) in seven packs,
   with a study grid and a list of the flags you missed. Names are translated
