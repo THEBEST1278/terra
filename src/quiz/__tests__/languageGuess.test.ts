@@ -18,6 +18,9 @@ const SCRIPT_RE: Record<Script, RegExp> = {
   ethiopic: /\p{Script=Ethiopic}/u,
   devanagari: /\p{Script=Devanagari}/u,
   bengali: /\p{Script=Bengali}/u,
+  gurmukhi: /\p{Script=Gurmukhi}/u,
+  gujarati: /\p{Script=Gujarati}/u,
+  kannada: /\p{Script=Kannada}/u,
   tamil: /\p{Script=Tamil}/u,
   telugu: /\p{Script=Telugu}/u,
   malayalam: /\p{Script=Malayalam}/u,
@@ -30,6 +33,7 @@ const SCRIPT_RE: Record<Script, RegExp> = {
   chinese: /\p{Script=Han}/u,
   japanese: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u,
   hangul: /\p{Script=Hangul}/u,
+  syllabics: /\p{Script=Canadian_Aboriginal}/u,
 };
 
 describe("language data", () => {
@@ -60,7 +64,8 @@ describe("language data", () => {
     for (const l of QUIZ_LANGUAGES) {
       for (const s of LANGUAGE_TEXTS[l.id].sentences) {
         if (!s) continue;
-        const letters = Array.from(s).filter((ch) => /\p{L}/u.test(ch));
+        // Letters in the shared Common script (Navajo's glottal stop ʼ) belong to no one writing system.
+        const letters = Array.from(s).filter((ch) => /\p{L}/u.test(ch) && !/\p{Script=Common}/u.test(ch));
         const native = letters.filter((ch) => SCRIPT_RE[l.script].test(ch)).length;
         expect({ id: l.id, share: native / letters.length >= 0.95 }).toEqual({ id: l.id, share: true });
       }

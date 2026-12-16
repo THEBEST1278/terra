@@ -204,6 +204,9 @@ export const es: Record<TranslationKey, string> = {
   "script.ethiopic": "ge'ez (etiópico)",
   "script.devanagari": "devanagari",
   "script.bengali": "escritura bengalí",
+  "script.gurmukhi": "gurmukhi (escritura panyabí)",
+  "script.gujarati": "escritura guyaratí",
+  "script.kannada": "escritura canaresa",
   "script.tamil": "escritura tamil",
   "script.telugu": "escritura telugu",
   "script.malayalam": "escritura malayalam",
@@ -216,6 +219,7 @@ export const es: Record<TranslationKey, string> = {
   "script.chinese": "caracteres chinos",
   "script.japanese": "kanji y kana",
   "script.hangul": "hangul",
+  "script.syllabics": "silabario canadiense",
   // ---- Regional flags -------------------------------------------------------
   "learn.regionalFlags": "Banderas regionales",
   "learn.regionalFlagsBody": "Estados, provincias y territorios",

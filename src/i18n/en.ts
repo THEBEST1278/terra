@@ -206,6 +206,9 @@ export const en = {
   "script.ethiopic": "Ge'ez (Ethiopic)",
   "script.devanagari": "Devanagari",
   "script.bengali": "Bengali script",
+  "script.gurmukhi": "Gurmukhi (Punjabi script)",
+  "script.gujarati": "Gujarati script",
+  "script.kannada": "Kannada script",
   "script.tamil": "Tamil script",
   "script.telugu": "Telugu script",
   "script.malayalam": "Malayalam script",
@@ -218,6 +221,7 @@ export const en = {
   "script.chinese": "Chinese characters",
   "script.japanese": "Kanji and kana",
   "script.hangul": "Hangul",
+  "script.syllabics": "Canadian syllabics",
   // ---- Regional flags -------------------------------------------------------
   "learn.regionalFlags": "Regional Flags",
   "learn.regionalFlagsBody": "States, provinces and territories",
