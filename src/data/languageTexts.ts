@@ -335,6 +335,19 @@ export const LANGUAGE_TEXTS: Record<string, { rtl: boolean; sentences: (string |
    "Tá ag gach uile dhuine an ceart go mbeidh saoirse aige teacht ar tionól agus gabháil le comhlachas go sítheoilte"
   ]
  },
+ "cym": {
+  "rtl": false,
+  "sentences": [
+   "Genir pawb yn rhydd ac yn gydradd â’i gilydd mewn urddas a hawliau. Fe’u cynysgaeddir â rheswm a chydwybod, a dylai pawb ymddwyn y naill at y llall mewn ysbryd cymodlon.",
+   "Y mae gan bawb hawl i fywyd, rhyddid a diogelwch.",
+   "Y mae gan bawb hawl i gael cydnabyddiaeth ym mhobman fel person yng ngydd y gyfraith.",
+   "Ni ddylai neb gael eu dwyn i ddalfa, na’u caethiwo na’u halltudio yn fympwyol.",
+   "Y mae gan bawb hawl i symud fel y mynnant ac i breswylio lle y mynnant o fewn terfynau’r Wladwriaeth.",
+   "Y mae gan bawb hawl i adael unrhyw wlad, gan gynnwys eu gwlad eu hunain, a hawl i ddychwelyd iddi.",
+   "Y mae gan bawb hawl i genedligrwydd.",
+   "Y mae gan bawb hawl i ryddid ymgynnull a chymdeithasu heddychlon."
+  ]
+ },
  "ltz": {
   "rtl": false,
   "sentences": [
@@ -400,32 +413,6 @@ export const LANGUAGE_TEXTS: Record<string, { rtl: boolean; sentences: (string |
    "Her şahıs saldırısız toplanma ve dernek kurma ve derneğe katılma serbestisine maliktir."
   ]
  },
- "ukr": {
-  "rtl": false,
-  "sentences": [
-   "Всі люди народжуються вільними і рівними у своїй гідності та правах. Вони наділені розумом і совістю і повинні діяти у відношенні один до одного в дусі братерства.",
-   "Кожна людина має право на життя, на свободу і на особисту недоторканність.",
-   "Кожна людина, де б вона не перебувала, має право на визнання її правосуб'єктності.",
-   "Ніхто не може зазнавати безпідставного арешту, затримання або вигнання.",
-   "Кожна людина має право вільно пересуватися і обирати собі місце проживання у межах кожної держави.",
-   "Кожна людина має право покинути будь‐яку країну, включаючи й свою власну, і повертатись у свою країну.",
-   "Кожна людина має право на громадянство.",
-   "Кожна людина має право на свободу мирних зборів і асоціацій."
-  ]
- },
- "bel": {
-  "rtl": false,
-  "sentences": [
-   "Усе людзі нараджаюцца свабоднымі і роўнымі ў сваёй годнасці і правах. Яны надзелены розумам і сумленнем і павінны ставіцца адзін да аднаго ў духу брацтва.",
-   "Кожны чалавека мае права на жыццё, на свабоду і на асабістую недатыкальнасць.",
-   "Кожны чалавек, дзе б ён ні знаходзіўся, мае права на прызнанне яго правасубʼектнасці.",
-   "Ні над кім не павінны ўчыняцца самавольны арышт, затрыманне або выгнанне.",
-   "Кожны чалавек мае права свабодна перамяшчацца і выбіраць сабе месцапражыванне ў межах кожнай дзяржавы.",
-   "Кожны чалавек мае права пакідаць любую краіну, уключаючы сваю ўласную, і вяртацца ў сваю краіну.",
-   "Кожны чалавек мае права на грамадзянства.",
-   "Кожны чалавек мае права на свабоду мірных сходаў і асацыяцый."
-  ]
- },
  "rus": {
   "rtl": false,
   "sentences": [
@@ -437,32 +424,6 @@ export const LANGUAGE_TEXTS: Record<string, { rtl: boolean; sentences: (string |
    "Каждый человек имеет право покидать любую страну, включая свою собственную, и возвращаться в свою страну.",
    "Каждый человек имеет право на гражданство.",
    "Каждый человек имеет право на свободу мирных собраний и ассоциаций."
-  ]
- },
- "bul": {
-  "rtl": false,
-  "sentences": [
-   "Всички хора се раждат свободни и равни по достойнство и права. Те са надарени с разум и съвест и следва да се отнасят помежду си в дух на братство.",
-   "Всеки има право на живот, свобода и лична сигурност.",
-   "Всеки човек, където и да се намира, има право на признаване на неговата правосубектност.",
-   "Никой не трябва да бъде подлаган на произволен арест, задържане или изгнание.",
-   "Всеки човек има право свободно да се придвижва и да избира своето местожителство в пределите на всяка държава.",
-   "Всеки човек има право да напусне всяка страна, включително и своята, и да се връща в страната си.",
-   "Всеки човек има право на гражданство.",
-   "Всеки човек има право на свобода на мирни събрания и сдружения."
-  ]
- },
- "mkd": {
-  "rtl": false,
-  "sentences": [
-   "Сите човечки суштества се раѓаат слободни и еднакви по достоинство и права. Тие се обдарени со разум и совест и треба да се однесуваат еден кон друг во духот на општо човечката припадност.",
-   "Секој има право на живот, слобода и сигурност.",
-   "Секој има право насекаде да биде признаен како личност пред законот.",
-   "Никој човек нема да биде подложен на произволно апсење, притвор или прогонување.",
-   "Секој има право на слобода на движење и живеалиште во рамките на границите на секоја држава.",
-   "Секој има право да ја напушти земјата, вклучувајќи ја и неговата сопствена земја, како и да се врати во својата земја.",
-   "Секој има право на државјанство.",
-   "Секој има право на слобода на мирни собири и здружување."
   ]
  },
  "kat": {
@@ -517,6 +478,19 @@ export const LANGUAGE_TEXTS: Record<string, { rtl: boolean; sentences: (string |
    "כל אדם זכאי לחירות ההתאספות וההתאגדות בדרכי שלום."
   ]
  },
+ "kmr": {
+  "rtl": false,
+  "sentences": [
+   "Hemû mirov azad û di weqar û mafan de wekhev tên dinyayê. Ew xwedî hiş û şuûr in û divê li hember hev bi zihniyeteke bratiyê bilivin.",
+   "Herkes xwedî mafê jiyan, azadî û ewleyiya şexsê xwe ye.",
+   "Herkes xwediyê mafê nasîna li hemû ciyan a şexsiyeta xwe ya hiqûyî ye.",
+   "Tukes nikare bi awayekî kêfî bê girtin, hebs an sirgûn kirin.",
+   "Mafê her kesî heye ku di nav tixûbên dewletekê de bi serbestî hatûçûnê bike û cihê mayîna xwe bibijêre.",
+   "Herkes maf heye ku ji her welatî, yê wî bi xwe jî tê de, derkeve û vegere welatê xwe.",
+   "Herkes maf heye bibe xwediyê netewahiyekê (miliyetekê).",
+   "Herkes mafê azadiya aramane civîn û komelê danînê heye."
+  ]
+ },
  "arb": {
   "rtl": true,
   "sentences": [
@@ -569,32 +543,6 @@ export const LANGUAGE_TEXTS: Record<string, { rtl: boolean; sentences: (string |
    "ہر شخص کو پُرامن طریقے پر مِلنے جُلنے، اور انجمنیں قائم کرنے کی آزادی کا حق ہے۔"
   ]
  },
- "kaz": {
-  "rtl": false,
-  "sentences": [
-   "Барлық адамдар тумысынан азат және қадір‐қасиеті мен кұқықтары тең болып дүниеге келеді. Адамдарға ақыл‐парасат, ар‐ождан берілген, сондықтан олар бір‐бірімен туыстық, бауырмалдық қарым‐қатынас жасаулары тиіс.",
-   "Әр адам өмір сүруге, бостандықта болуға және оның жеке басына қол сұғылмауына құқылы.",
-   "Әр адам қай жерде жүрсе де, құқықтық субъектісі ретінде танылуына құқылы.",
-   "Ешкім де негізсіз тұтқындалуға, қамауда ұсталуға немесе қуғынға ұшыратылуға тиіс емес.",
-   "Әр адамның әр мемлекеттің ішінде жүріп‐тұруына және өз қалауынша тұратын мекен‐жайды таңдауына құқығы бар.",
-   "Әр адам кез‐келген елден, соның ішінде өзінің туған елінен, басқа елге қоныс аударуға және өз еліне қайтып оралуға құқылы.",
-   "Әр адамның азаматтыққа құқығы бар.",
-   "Әр адамның бейбіт жиналыстар және ассоциацияаларды құру бостандығына құқығы бар."
-  ]
- },
- "kir": {
-  "rtl": false,
-  "sentences": [
-   "Бардык адамдар өз беделинде жана укуктарында эркин жана тең укуктуу болуп жаралат. Алардын аң‐сезими менен абийири бар жана бири‐бирине бир туугандык мамилекылууга тийиш.",
-   "Ар бир адам жашоого, эркиндикке жана жеке кол тийбестикке укуктуу.",
-   "Кайсы гана жерде болбосун ар бир адам өзүнүн укукка ээ субъект экендигинин таанылышына укуктуу.",
-   "Эч ким ээнбаштык менен камакка алынууга, кармалууга же куугунтукталууга тийиш эмес.",
-   "Ар бир адам ар бир мамлекеттин чегинде ээн‐эркин жүрүүгө жана өзүнө жашай турган жер тандап алууга укуктуу.",
-   "Ар бир адам өз өлкөсүн кошуп алганда, бардык өлкөдөн чыгып кетүүгө, жана өз өлкөсүнө кайтып келүүгө укуктуу.",
-   "Ар бир адам граждандык алууга укуктуу.",
-   "Ар бир адам тынч чогулуштар менен ассоциациялар эркиндигине укуктуу."
-  ]
- },
  "uzn_latn": {
   "rtl": false,
   "sentences": [
@@ -621,19 +569,6 @@ export const LANGUAGE_TEXTS: Record<string, { rtl: boolean; sentences: (string |
    "Her bir adam parahat ýygnanyşyklar we birleşmeler azatlygyna haklydyr."
   ]
  },
- "tgk": {
-  "rtl": false,
-  "sentences": [
-   "Тамоми одамон озод ва аз лиҳози шарафу ҳуқуқ ба ҳам баробар ба дунё меоянд. Онҳо соҳиби ақлу виҷдонанд ва бояд бо якдигар муносибати бародарона дошта бошанд.",
-   "Ҳар як инсон ба ҳаёт, озодӣ ва дахлнопазирии шахсӣ ҳақ дорад.",
-   "Ҳар як инсон, дар ҳар куҷое, ки қарор дошта бошад, ба эътирофи ӯ ҳамчун субъекти ҳуқуқӣ ҳақ дорад.",
-   "Ҳеҷ касро худсарона дастгир, ҳабс ё бадарға кардан мумкин нест.",
-   "Ҳар як инсон ҳақ дорад, ки дар ҳудуди ҳар як давлат озодона рафтуомад кунад ва ба худ маҳалли зист интихоб кунад.",
-   "Ҳар як инсон ҳақ дорад, ки ҳар кишвар, аз ҷумла кишвари худро тарк кунад ва ба кишвари худ бозгардад.",
-   "Ҳар як инсон ба шаҳрвандӣ ҳақ дорад.",
-   "Ҳар як инсон ҳаққи озодии ҷамъомадҳои осоишта ва иттиҳодияҳоро дорад."
-  ]
- },
  "khk": {
   "rtl": false,
   "sentences": [
@@ -647,6 +582,19 @@ export const LANGUAGE_TEXTS: Record<string, { rtl: boolean; sentences: (string |
    "Хүн бүр тайван замаар сайн дураар хуран цуглах, эвлэлдэн нэгдэх эрхтэй."
   ]
  },
+ "uig_arab": {
+  "rtl": true,
+  "sentences": [
+   "ھەممە ئادەم زانىدىنلا ئەركىن، ئىززەت-ھۆرمەت ۋە ھوقۇقتا باپباراۋەر بولۇپ تۇغۇلغان. ئۇلار ئەقىلغە ۋە ۋىجدانغا ئىگە ھەمدە بىر-بىرىگە قېرىنداشلىق مۇناسىۋىتىگە خاس روھ بىلەن موئامىلە قىلىشى كېرەك.",
+   "ھەممە ئادەم ھاياتلىقتىن، ئەركىنلىكتىن ۋە جىسمانىي بىخەتەرلىكتىن بەھرىمەن بولۇشقا ھوقۇقلۇق.",
+   "ھەممە ئادەم ھەرقانداق جايدا قانۇن ئالدىدىكى كىشىلىك ئىززىتىنى ئېتىراپ قىلدۇرۇشقا ھوقۇقلۇق.",
+   "ھەرقانداق ئادەمنى ھەرقانداق شەكىلدە قولغا ئېلىشقا، نەزەر بەنت قىلىشقا ياكى سۈرگۈن قىلىشقا بولمايدۇ.",
+   "ھەممە ئادەم ھەرقايسى دۆلەتلەرنىڭ زېمىنىدا ئەركىن كوچۇشكە ۋە ئولتۇراقلىشىشقا ھوقۇقلۇق.",
+   "ھەممە ئادەم ھەرقانداق دۆلەتتىن كېتىشكە، جوملىدىن ئۆز دۆلىتىدىن كېتىشكە ھوقۇقلۇق ھەمدە ئۆزىنىڭ دۆلىتىگە قايتىپ كېلىشكە ھوقۇقلۇق.",
+   "ھەممە ئادەم دۆلەت تەۋەلىكىدىن بەھرىمەن بولۇشقا ھوقۇقلۇق.",
+   "ھەممە ئادەم تىنچ يول بىلەن يىغىن ئۆتكۈزۈش ۋە تەشكىلانلار ئۇيۇشۇش ئەركىنلىكىدىن بەھرىمەن بولۇشقا ھوقۇقلۇق."
+  ]
+ },
  "hin": {
   "rtl": false,
   "sentences": [
@@ -658,6 +606,45 @@ export const LANGUAGE_TEXTS: Record<string, { rtl: boolean; sentences: (string |
    null,
    null,
    "प्रत्येक व्यक्ति को शान्ति पूर्ण सभा करने या समिति बनाने की स्वतन्त्रता का अधिकार है ।"
+  ]
+ },
+ "pan": {
+  "rtl": false,
+  "sentences": [
+   "ਸਾਰਾ ਮਨੁੱਖੀ ਪਰਿਵਾਰ ਆਪਣੀ ਮਹਿਮਾ, ਸ਼ਾਨ ਅਤੇ ਹੱਕਾਂ ਦੇ ਪੱਖੋਂ ਜਨਮ ਤੋਂ ਹੀ ਆਜ਼ਾਦ ਹੈ ਅਤੇ ਸੁਤੇ ਸਿੱਧ ਸਾਰੇ ਲੋਕ ਬਰਾਬਰ ਹਨ । ਉਨ੍ਹਾਂ ਸਭਨਾ ਨੂੰ ਤਰਕ ਅਤੇ ਜ਼ਮੀਰ ਦੀ ਸੌਗਾਤ ਮਿਲੀ ਹੋਈ ਹੈ ਅਤੇ ਉਨ੍ਹਾਂ ਨੂੰ ਭਰਾਤਰੀਭਾਵ ਦੀ ਭਾਵਨਾ ਰਖਦਿਆਂ ਆਪਸ ਵਿਚ ਵਿਚਰਣਾ ਚਾਹੀਦਾ ਹੈ ।",
+   "ਹਰੇਕ ਮਨੁੱਖ ਨੂੰ ਜਿ਼ੰਦਗੀ ਜੀਊਣ, ਆਜ਼ਾਦੀ ਅਤੇ ਸੁਰੱਖਿਆ ਦਾ ਹੱਕ ਹੈ ।",
+   "ਹਰੇਕ ਵਿਅਕਤੀ ਨੂੰ ਕਾਨੂੰਨ ਸਾਹਮਣੇ ਇਕ ਇਨਸਾਨ ਵਜੋਂ ਮਿਲਣ ਦਾ ਹੱਕ ਮਿਲੇਗਾ ।",
+   "ਕਿਸੇ ਵਿਅਕਤੀ ਨੂੰ ਐਵੇਂ ਆਪਹੁਦਰੇ ਢੰਗ ਜਾਂ ਮਨਮਰਜੀ ਨਾਲ ਗਿ੍ਰਫਤਾਰ, ਨਜ਼ਰਬੰਦ ਨਹੀਂ ਕੀਤਾ ਜਾਏਗਾ ਜਾ ਦੇਸ਼ ਨਿਕਾਲਾ ਨਹੀਂ ਦਿੱਤਾ ਜਾਏਗਾ ।",
+   "ਹਰੇਕ ਵਿਅਕਤੀ ਨੂੰ ਕਿਸੇ ਵੀ ਮੁਲਕ ਵਿਚ ਕਿਤੇ ਵੀ ਘੁੰਮਣ ਫਿਰਣ ਤੇ ਘਰ ਬਣਾਉਣ ਦੀ ਆਜ਼ਾਦੀ ਹੈ ।",
+   "ਹਰੇਕ ਵਿਅਕਤੀ ਨੂੰ ਕਿਸੇ ਵੀ ਦੇਸ਼ ਨੂੰ ਛਡ ਕੇ ਜਾਣ ਦਾ ਹੱਕ ਹਾਸਲ ਹੈ ਅਤੇ ਇਸ ਵਿਚ ਉਸ ਦਾ ਆਪਣਾ ਮੁਲਕ ਵੀ ਸ਼ਾਮਲ ਹੈ ਅਤੇ ਉਸ ਨੂੰ ਆਪਣੇ ਮੁਲਕ ਪਰਤਣ ਦਾ ਹੱਕ ਵੀ ਹਾਸਲ ਹੈ ।",
+   "ਹਰੇਕ ਵਿਅਕਤੀ ਨੂੰ ਕੌਮੀਅਤ ਦਾ ਹੱਕ ਹਾਸਲ ਹੈ ।",
+   "ਹਰੇਕ ਵਿਅਕਤੀ ਨੂੰ ਪੁਰਅਮਨ ਇਕੱਠ ਕਰਨ ਅਤੇ ਸਭਾਵਾਂ ਬਣਾਉਣ ਦਾ ਹੱਕ ਹਾਸਲ ਹੈ ।"
+  ]
+ },
+ "guj": {
+  "rtl": false,
+  "sentences": [
+   "પ્રતિષ્ઠા અને અધિકારોની દૃષ્ટિએ સર્વ માનવો જન્મથી સ્વતંત્ર અને સમાન હોય છે. તેમનામાં વિચારશક્તિ અને અંતઃકરણ હોય છે અને તેમણે પરસ્પર બંધુત્વની ભાવનાથી વર્તવું જોઇએ.",
+   "દરેક વ્યક્તિને જીવવાનો, સ્વતંત્રતાનો અને સ્વરક્ષણનો અધિકાર છે.",
+   "દરેક વ્યક્તિને દરેક હેકાણે કાયદાની સમક્ષ માનવ તરીકે સ્વીકાર કરાવવાનો અધિકાર છે.",
+   "કોઇપણ વ્યક્તિને આપખુદ રીતે ગિરફતાર કરવામાં, અટકઃયતમાં રાખવામાં અથવા દેશનિકાલ કરવામાં આવશે નહિ.",
+   "દરેક વ્યક્તિને દરેક રાજ્યની હદની અંદર સ્વતંત્ર રીતે હરવાફરવા અને વસવાનો અધિકાર છે.",
+   "દરેક વ્યક્તિને પોતાનો તેમજ બીજો કોઇ પણ દેશ છોડી જવાનો અને પોતાના દેશમાં પાછા ફરવાનો અધિકાર છે.",
+   "દરેક વ્યક્તિને રાષ્ટ્રીયતાનો અધિકાર છે.",
+   "દરેક વ્યક્તિને શાન્ત સભા અને મંડળી રચવાની સ્વતંત્રતાનો અધિકાર છે."
+  ]
+ },
+ "kan": {
+  "rtl": false,
+  "sentences": [
+   "ಎಲ್ಲಾ ಮಾನವರೂ ಸ್ವತಂತ್ರರಾಗಿಯೇ ಜನಿಸಿದ್ದಾರೆ. ಹಾಗೂ ಘನತೆ ಮತ್ತು ಹಕ್ಕುಗಳಲ್ಲಿ ಸಮಾನರಾಗಿದ್ದಾರೆ. ವಿವೇಕ ಮತ್ತು ಅಂತಃಕರಣಗಳನ್ನು ಪಡೆದವರಾದ್ದರಿಂದ ಅವರು ಪರಸ್ಪರ ಸಹೋದರ ಭಾವದಿಂದ ವರ್ತಿಸಬೇಕು.",
+   "ಪ್ರತಿಯೊಬ್ಬನಿಗೂ ಜೀವನದ ಸ್ವಾತಂತ್ರ್ಯದ ಮತ್ತು ಆತ್ಮಸಂರಕ್ಷೆಯ ಹಕ್ಕುಂಟು.",
+   "ಎಲ್ಲೆಡೆಯಲ್ಲಿಯೂ ನ್ಯಾಯದ ಸಮಕ್ಷಮದಲ್ಲಿ ಪ್ರತಿಯೊಬ್ಬನಿಗೂ ತಾನೊಬ್ಬ ವ್ಯಕ್ತಿಯೆಂದು ಗಣಿಸಲ್ಪಡುವ ಹಕ್ಕುಂಟು.",
+   "ಮನಬಂದಂತೆ ಯಾವನನ್ನು ಬಂಧಿಸಲೂ, ಸೆರೆ ಅಥವಾ ಗಡಿಪಾರಿಗೆ ಒಳಪಡಿಸುವಹಾಗಿಲ್ಲ.",
+   "ಪ್ರತಿಸಂಸ್ಥಾನದ ಗಡಿಯೊಳಗೆ ಪ್ರತಿಯೊಬ್ಬನಿಗೂ ಸ್ವತಂತ್ರವಾಗಿ ಸಂಚರಿಸಲೂ, ನಿವಸಿಸಲೂ ಹಕ್ಕುಂಟು.",
+   "ಪ್ರತಿಯೊಬ್ಬನಿಗೂ ತನ್ನ ಅಥವಾ ಅನ್ಯ ದೇಶಗಳನ್ನು ತ್ಯಜಿಸಲೂ ಮರಳಿ ತನ್ನ ದೇಶಕ್ಕೆ ಬರಲೂ ಹಕ್ಕುಂಟು.",
+   "ರಾಷ್ಟ್ರೀಯತೆಗೆ ಪ್ರತಿಯೊಬ್ಬನಿಗೂ ಹಕ್ಕುಂಟು.",
+   "ಸ್ವತಂತ್ರವಾಗಿ ಶಾಂತಿಯಿಂದ ಸಭೆ ಸೇರಲು ಸಂಘಟಿಸಲೂ ಪ್ರತಿಯೊಬ್ಬನಿಗೂ ಹಕ್ಕುಂಟು."
   ]
  },
  "ben": {
@@ -866,6 +853,19 @@ export const LANGUAGE_TEXTS: Record<string, { rtl: boolean; sentences: (string |
    "Ang bawat tao'y may karapatang umalis sa alin mang bansa, pati na sa kanyang sarili, at bumalik sa kanyang bansa.",
    "Ang bawat tao'y may karapatan sa isang pagkamamamayan.",
    "Ang bawat tao'y may karapatan sa kalayaan sa mapayapang pagpupulong at pagsasamahan."
+  ]
+ },
+ "tet": {
+  "rtl": false,
+  "sentences": [
+   "Ema hotu hotu moris hanesan ho dignidade ho direitu. Sira hotu iha hanoin, konsiensia n'e duni tenki hare malu hanesan espiritu maun-alin.",
+   "Ema hotu hotu iha direitu atu moris, liberdade ho seguransa ba ema nia an.",
+   "Ema hotu maski, nia iha fatin naran ida, iha direitu tuir lei hanesan ema ida.",
+   "Labele kaer ema ida naran deit, kadeia ka ezilio.",
+   "Ema hotu iha direitu ba atu la'u livre ho hela iha Estadu nia laran.",
+   "Ema hotu iha direitu atu husik rai naran ida, ho mos ninian, no mos fila ba nia rai rasik.",
+   "Ema hotu iha direitu ba nasionalidade.",
+   "Ema hotu iha direitu ba liderade atu halibur hakmatek ho mos asosiasaun."
   ]
  },
  "cmn_hans": {
@@ -1256,6 +1256,45 @@ export const LANGUAGE_TEXTS: Record<string, { rtl: boolean; sentences: (string |
    "Mayma yvypóra oguereko derecho osẽvo oimeraẽva tetãgui, taha e jepe hetãtee, ha upéi ou jevyo hetãme.",
    "Mayma yvypóra oguereko derecho hetãvo.",
    "Mayma yvypóra oguereko derecho ijatyvo oñondive ha ojapóvo joaju hapicha kuéra ñorairõʼyre."
+  ]
+ },
+ "ayr": {
+  "rtl": false,
+  "sentences": [
+   "Taqpach jaqejh khuskat uñjatatäpjhewa munañapansa, lurañapansa, amuyasiñapansa, ukatwa jilani sullkanípjhaspas ukham uñjasipjhañapawa.",
+   "Sapaqat jaqejh jan khitirus ajhsarasa jakañapa, munañapa, amuyasiñapa, jaqe kankañapa taqjhatasiñapaw.",
+   "Jaqejh, jaqëtapat layku, kauki markankipansa jaqe kankañapajh wali chaninchatëñapaw.",
+   "Janiw khitis markapana mutuyatäniti, janirakiw khitis markapata alismukutäniti.",
+   "Markapanjh taqe mayniw kawkiruti sarañ muni ukarojh saraskakispaw; kauki ujarus utjnoqasiñ munipaniha utjnoqasiskakispaw, janiw khitis kuns sañapäkiti.",
+   "Markapatsa yaqha markatsa taqe mayniw mistuñ munipanjha mistukispaw, pachparu kutt ' aña munipans kutt'askakispaw.",
+   "Janiw mä ch 'ulla jaqes jan markanejh utjkiti.",
+   "Taqe mayniw munañapata yaqha jaqenakampi arusthapisisa mathapisiskakispaw jan ch'ajhwa apanaqasna."
+  ]
+ },
+ "nav": {
+  "rtl": false,
+  "sentences": [
+   "Bilaʼashdaʼii tʼáá ałtsoh yiníkʼehgo bidizhchįh dóó aheełtʼeego ílį́į́go bee baahóchįʼ. Eíí háníʼ dóó hánítshakees hwiihdaasyaʼ eíí binahjį́ʼ ahidiníłnáhgo álíleekʼehgo kʼé bee ahił niidlį́.",
+   "Tsídí tʼáá ájítʼé bee háhazʼą́ iináʼázhdoolííłgo áádóó ʼałdó tʼáá yiní kʼehgo hołdzilgo hołhazʼą́ądoo.",
+   "Tsiʼdí Tʼáá ájítʼe há bee haazʼą́ haaʼakowhiindzingo tʼáá ałtsohjįʼ bílaʼashdlaʼii jílį́įgo bee hazʼáánii yeehasʼą́.",
+   "Tʼáá háida éí biniinaanii ádingo doo biʼdidool tsoołda dóó doo yahʼadooltʼeeł da dóó doo chʼi dinóol cheeł da.",
+   "Tʼáá ajiłtoh éí tʼáá hozhnizingóó nijigháago dóó haghan azhoolííłgo bee há hazą́.",
+   "Tʼáá ajiłtsoh éí kéyah biiʼ hájinéehgo bee há hazą́ áádóó tʼáá hohakéyah bííʼ yahʼaníjíneehgo ałdóʼ beeháhazą́.",
+   "Tʼáá ajiłtsǫh dooneʼé jílínígíí bee háhazʼą́.",
+   "Tʼáá ájíłtsoh ałah nijídleehgo dóó áłhiłdajidlį́į́go bee háhazʼą́."
+  ]
+ },
+ "ike": {
+  "rtl": false,
+  "sentences": [
+   "ᐃᓅᔪᓕᒫᑦ ᐊᓂᖅᑎᕆᔪᓕᒫᑦ ᐃᓅᓚᐅᕐᒪᑕ ᐃᓱᒪᕐᓱᕐᖢᑎᒃ ᐊᒻᒪᓗ ᐊᔾᔨᐅᖃᑎᒌᒃᖢᑎᒃ ᓂᕐᓱᐊᖑᓂᒃᑯᑦ ᐊᒻᒪᓗ ᐱᔪᓐᓇᐃᑎᑎᒍᑦ. ᐃᓱᖃᖅᑐᖁᑎᖃᕐᑎᑕᐅᕙᓕᕐᐳᑦ ᐱᔾᔪᑎᖃᕐᓂᒃᑯᑦ ᖃᑕᙳᑎᒌᑦᑎᐊᕆᐊᖃᕐᓂᒃᑯᓪᓗ.",
+   "ᑭᓇᒃᑯᑐᐃᓐᓇᓕᒫᑦᑎᐊᑦ ᑕᒪᒃᑭᕐᖢᑎᒃ ᐱᔪᓐᓇᐅᑎᖃᕐᐳᑦ ᐃᓅᓯᕐᒥᓄᑦ, ᑭᓱᒡᒍᑎᖃᕆᐊᖃᕐᓂᖃᕋᓂ ᐃᓕᑕᕆᔭᐅᔾᔪᑎᒃᓴᒥᒃ ᐊᒻᒪᓗ ᒥᐊᓂᖅᓯᐅᑎᖃᕐᓂᒃᑯᑦ ᐃᓅᓯᖓᓄᑦ.",
+   "ᑭᓇᒃᑯᑐᐃᓐᓇᑦᑎᐊᑦ ᐃᓕᑕᕐᓯᒪᐅᑎᖃᕐᐳᑦ ᓇᓂᑐᐃᓐᓈᑦᑎᐊᖅᑐᖃᓪᓚᕋᓗᐊᕈᓂ ᐃᓄᒃᑕᖓᓂᒃ ᐱᖁᔭᑎᒍᑦ ᐃᓕᑕᖅᓯᐅᑎᖃᕋᓱᑐᐃᓐᓇᙱᓪᓗᓂ.",
+   "ᓴᒡᓗᕿᑦᓯᓂᒃᑯᑦ ᑎᒍᔭᐅᓂᖅᓗᒃᑎᑦᑎᔪᖃᖅᑐᒃᓴᐅᙱᓚᖅ, ᓱᑲᒃᑲᖓᓂᒃᑯᑦ ᐅᕝᕙᓘᓐᓃᑦ ᓄᓇᒥᖕᓂᑦ ᐊᓂᑎᑕᐅᔪᖃᖅᑐᒃᓴᐅᙱᓚᖅ.",
+   "ᑭᓇᒃᑯᑐᐃᓐᓇᓕᒫᑦᑎᐊᑦ ᐱᔪᓐᓇᐅᑎᖃᕐᐳᑦ ᐃᓱᒪᕐᓱᕈᓐᓇᐅᑎᒧᑦ ᐊᐅᓚᔭᕈᕐᓂᕐᒧᑦ ᐊᒻᒪᓗ ᐊᖏᕐᕋᖃᖃᑕᐅᔪᓐᓇᕐᓂᕐᒧᑦ ᑭᒃᓕᓕᐅᖅᑕᐅᓯᒪᔪᓂ ᐊᑐᓂᑦ ᓄᓇᖃᖅᕕᐅᔪᓂ.",
+   "ᑭᓇᒃᑯᑦᑐᐃᓐᓇᑦᑎᐊᑦ ᐱᔪᓐᓇᐅᑎᖃᕐᐳᑦ ᕿᒪᐃᔪᓐᓇᕐᓂᕐᒥᒃ ᓄᓇᒥᒃ, ᐱᖃᓯᐅᑎᓪᓗᒍᓗ ᓇᖕᒥᓂᒃ ᓄᓇᒋᔭᒥᓂᒃ, ᐊᒻᒪᓗ ᐅᑎᕈᓐᓇᐃᓐᓇᕐᓗᓂ ᓇᖕᒥᓂᖅ ᑭᓇᒃᑯᑐᐃᓐᓇᐃᑦ ᓄᓇᓪᓚᕆᖕᒥᓄᑦ.",
+   "ᑭᓇᓪᓗᑐᐃᓐᓇᓕᒫᑦᑎᐊᑦ ᐱᔪᓐᓇᐅᑎᖃᕐᐳᑦ ᑭᓲᓂᕐᒥᒍᑦ (ᓲᕐᓗ ᐃᓅᓂᒃᑯᑦ, ᐊᓪᓚᐅᓂᒃᑯᑦ).",
+   "ᑭᓇᒃᑯᑐᐃᓐᓇᑦᑎᐊᑦ ᐱᔪᓐᓇᐅᑎᖃᕐᐳᑦ ᐃᓱᒪᖅᓱᕈᓐᓇᕐᓂᕐᒧᑦ ᓴᐃᓕᒪᑎᑦᑎᐊᕋᓱᐊᕐᓂᕐᒧᑦ ᑲᑎᒪᕐᔪᐊᕐᓂᕐᒥ ᑲᑐᔾᔨᖃᑎᒌᖕᓂᒃᑯᓪᓗ."
   ]
  },
  "smo": {

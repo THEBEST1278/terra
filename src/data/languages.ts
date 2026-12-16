@@ -26,6 +26,9 @@ export type Script =
   | "ethiopic"
   | "devanagari"
   | "bengali"
+  | "gurmukhi"
+  | "gujarati"
+  | "kannada"
   | "tamil"
   | "telugu"
   | "malayalam"
@@ -37,7 +40,8 @@ export type Script =
   | "myanmar"
   | "chinese"
   | "japanese"
-  | "hangul";
+  | "hangul"
+  | "syllabics";
 
 export interface QuizLanguage {
   /** The UDHR translation's code (also the key into the generated texts). */
@@ -73,21 +77,19 @@ const ROWS: Row[] = [
   ["als", "latin", "ALB MKD", "Albanian", "Albanés", "Albanais", "Albanisch", "Albanês"],
   ["mlt", "latin", "MLT", "Maltese", "Maltés", "Maltais", "Maltesisch", "Maltês"],
   ["gle", "latin", "IRL", "Irish", "Irlandés", "Irlandais", "Irisch", "Irlandês"],
+  ["cym", "latin", "GBR", "Welsh", "Galés", "Gallois", "Walisisch", "Galês"],
   ["ltz", "latin", "LUX", "Luxembourgish", "Luxemburgués", "Luxembourgeois", "Luxemburgisch", "Luxemburguês"],
   ["cat", "latin", "AND ESP", "Catalan", "Catalán", "Catalan", "Katalanisch", "Catalão"],
   ["eus", "latin", "ESP FRA", "Basque", "Euskera", "Basque", "Baskisch", "Basco"],
   ["ell_monotonic", "greek", "GRC CYP", "Greek", "Griego", "Grec", "Griechisch", "Grego"],
   ["tur", "latin", "TUR CYP", "Turkish", "Turco", "Turc", "Türkisch", "Turco"],
-  ["ukr", "cyrillic", "UKR", "Ukrainian", "Ucraniano", "Ukrainien", "Ukrainisch", "Ucraniano"],
-  ["bel", "cyrillic", "BLR", "Belarusian", "Bielorruso", "Biélorusse", "Belarussisch", "Bielorrusso"],
   ["rus", "cyrillic", "RUS BLR KAZ KGZ", "Russian", "Ruso", "Russe", "Russisch", "Russo"],
-  ["bul", "cyrillic", "BGR", "Bulgarian", "Búlgaro", "Bulgare", "Bulgarisch", "Búlgaro"],
-  ["mkd", "cyrillic", "MKD", "Macedonian", "Macedonio", "Macédonien", "Mazedonisch", "Macedônio"],
   // Caucasus, Middle East, Central Asia
   ["kat", "georgian", "GEO", "Georgian", "Georgiano", "Géorgien", "Georgisch", "Georgiano"],
   ["hye", "armenian", "ARM", "Armenian", "Armenio", "Arménien", "Armenisch", "Armênio"],
   ["azj_latn", "latin", "AZE", "Azerbaijani", "Azerí", "Azéri", "Aserbaidschanisch", "Azerbaijano"],
   ["heb", "hebrew", "ISR", "Hebrew", "Hebreo", "Hébreu", "Hebräisch", "Hebraico"],
+  ["kmr", "latin", "TUR SYR IRQ", "Kurdish (Kurmanji)", "Kurdo (kurmanji)", "Kurde (kurmandji)", "Kurdisch (Kurmandschi)", "Curdo (kurmanji)"],
   [
     "arb",
     "arabic",
@@ -101,14 +103,15 @@ const ROWS: Row[] = [
   ["pes_1", "arabic", "IRN AFG", "Persian", "Persa", "Persan", "Persisch", "Persa"],
   ["pbu", "arabic", "AFG PAK", "Pashto", "Pastún", "Pachto", "Paschtu", "Pashto"],
   ["urd", "arabic", "PAK IND", "Urdu", "Urdu", "Ourdou", "Urdu", "Urdu"],
-  ["kaz", "cyrillic", "KAZ", "Kazakh", "Kazajo", "Kazakh", "Kasachisch", "Cazaque"],
-  ["kir", "cyrillic", "KGZ", "Kyrgyz", "Kirguís", "Kirghiz", "Kirgisisch", "Quirguiz"],
   ["uzn_latn", "latin", "UZB", "Uzbek", "Uzbeko", "Ouzbek", "Usbekisch", "Uzbeque"],
   ["tuk_latn", "latin", "TKM", "Turkmen", "Turcomano", "Turkmène", "Turkmenisch", "Turcomeno"],
-  ["tgk", "cyrillic", "TJK", "Tajik", "Tayiko", "Tadjik", "Tadschikisch", "Tajique"],
   ["khk", "cyrillic", "MNG", "Mongolian", "Mongol", "Mongol", "Mongolisch", "Mongol"],
+  ["uig_arab", "arabic", "CHN", "Uyghur", "Uigur", "Ouïghour", "Uigurisch", "Uigur"],
   // South Asia
   ["hin", "devanagari", "IND", "Hindi", "Hindi", "Hindi", "Hindi", "Híndi"],
+  ["pan", "gurmukhi", "IND", "Punjabi", "Panyabí", "Pendjabi", "Panjabi", "Punjabi"],
+  ["guj", "gujarati", "IND", "Gujarati", "Guyaratí", "Goudjarati", "Gujarati", "Guzerate"],
+  ["kan", "kannada", "IND", "Kannada", "Canarés", "Kannada", "Kannada", "Canarês"],
   ["ben", "bengali", "BGD IND", "Bengali", "Bengalí", "Bengali", "Bengalisch", "Bengali"],
   ["nep", "devanagari", "NPL", "Nepali", "Nepalí", "Népalais", "Nepali", "Nepalês"],
   ["tam", "tamil", "IND LKA SGP", "Tamil", "Tamil", "Tamoul", "Tamil", "Tâmil"],
@@ -126,6 +129,7 @@ const ROWS: Row[] = [
   ["ind", "latin", "IDN", "Indonesian", "Indonesio", "Indonésien", "Indonesisch", "Indonésio"],
   ["mly_latn", "latin", "MYS BRN SGP", "Malay", "Malayo", "Malais", "Malaiisch", "Malaio"],
   ["tgl", "latin", "PHL", "Filipino (Tagalog)", "Filipino (tagalo)", "Filipino (tagalog)", "Filipino (Tagalog)", "Filipino (tagalo)"],
+  ["tet", "latin", "TLS", "Tetum", "Tetun", "Tétoum", "Tetum", "Tétum"],
   ["cmn_hans", "chinese", "CHN SGP", "Chinese (Mandarin)", "Chino (mandarín)", "Chinois (mandarin)", "Chinesisch (Mandarin)", "Chinês (mandarim)"],
   ["jpn", "japanese", "JPN", "Japanese", "Japonés", "Japonais", "Japanisch", "Japonês"],
   ["kor", "hangul", "KOR PRK", "Korean", "Coreano", "Coréen", "Koreanisch", "Coreano"],
@@ -158,6 +162,9 @@ const ROWS: Row[] = [
   ["hat_popular", "latin", "HTI", "Haitian Creole", "Criollo haitiano", "Créole haïtien", "Haitianisch", "Crioulo haitiano"],
   ["quz", "latin", "PER BOL ECU", "Quechua", "Quechua", "Quechua", "Quechua", "Quíchua"],
   ["gug", "latin", "PRY", "Guarani", "Guaraní", "Guarani", "Guaraní", "Guarani"],
+  ["ayr", "latin", "BOL PER", "Aymara", "Aimara", "Aymara", "Aymara", "Aimará"],
+  ["nav", "latin", "USA", "Navajo", "Navajo", "Navajo", "Navajo", "Navajo"],
+  ["ike", "syllabics", "CAN", "Inuktitut", "Inuktitut", "Inuktitut", "Inuktitut", "Inuktitut"],
   ["smo", "latin", "WSM", "Samoan", "Samoano", "Samoan", "Samoanisch", "Samoano"],
   ["ton", "latin", "TON", "Tongan", "Tongano", "Tongien", "Tongaisch", "Tonganês"],
   ["fij", "latin", "FJI", "Fijian", "Fiyiano", "Fidjien", "Fidschianisch", "Fijiano"],

@@ -123,8 +123,9 @@ How it works on a static host:
   wrong answers come from the same region, so you can't solve questions by
   elimination.
 - **Guess the Language** (marked *Hard*; `src/quiz/languageGuess.ts`): a real
-  sentence in one of 100 languages, written in its own script with no
-  romanization (Arabic, Hebrew, Georgian, Ge'ez, Japanese, Thaana, Tibetan…),
+  sentence in one of 103 languages, written in its own script with no
+  romanization (Arabic, Hebrew, Georgian, Ge'ez, Gurmukhi, Inuktitut
+  syllabics, Japanese, Thaana, Tibetan…),
   and you tap a country where it's spoken. Any such country counts (Arabic
   from Morocco to Oman). Three tries, scored like Find it; each miss says how
   far and which way the nearest place it's spoken is, then hints at the
@@ -356,10 +357,14 @@ hand-written and never touched by the generator.
 - Steadier zooming: a finger landing or lifting mid-pinch no longer makes the
   globe jump, pinching back out after hitting the zoom limit responds right
   away, and letting go after a pinch never sends the globe spinning.
+- Guess the Language has fewer Cyrillic languages (just Russian, Serbian
+  and Mongolian) and ten new ones from more places and scripts: Uyghur,
+  Punjabi (Gurmukhi), Gujarati, Kannada, Inuktitut (syllabics), Kurdish,
+  Welsh, Navajo, Aymara and Tetum. 103 languages in all.
 - No more arrow pointing at the answer in Find it, Challenges and Guess the
   Language. A miss still says how far off you were and which way.
 - New **Guess the Language** mode (marked Hard): read a real sentence in one
-  of 100 languages, in its own script, and tap where it's spoken on the
+  of 103 languages, in its own script, and tap where it's spoken on the
   globe.
 - Travel Route has no options any more: every round is 5 routes at random
   distances (2 to 14 borders). The trip-length picker and "Plan your own
